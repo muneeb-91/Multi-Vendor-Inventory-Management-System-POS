@@ -40,26 +40,26 @@ const OrderReceipt = () => {
           <div className="h-1.5 bg-secondary w-full" />
           <div className="px-10 py-8 space-y-8">
             <div className="flex items-start justify-between gap-6">
-              <div className="flex items-start gap-3">
-                <div className="w-11 h-11 rounded-xl bg-primary flex items-center justify-center shrink-0">
-                  <Store className="w-5 h-5 text-secondary" />
-                </div>
+
+
                 <div>
-                  <p className="text-lg font-bold text-primary leading-tight">Stock<span className="text-secondary">Flow</span></p>
+                  <div className="flex items-center justify-start gap-2 mb-5">
+                  <Store strokeWidth={3} className="size-7 lg:size-9 text-secondary" />
+                  <p className="text-2xl lg:text-3xl font-bold text-primary leading-tight">Stock<span className="text-secondary">Flow</span></p>
+                  </div>
+                  <div className="text-xs text-gray-500 leading-relaxed space-y-1">
                   <p className="text-xs text-gray-400">POS Receipt</p>
                   <p className="text-xs text-gray-400 mt-1">Vendor: {user?.name || "Vendor"}</p>
-                  <div className="mt-3 space-y-0.5 text-xs text-gray-500 leading-relaxed">
                     <p>Generated for: {order.customerName}</p>
                     <p>Payment: <span className="capitalize">{order.paymentMethod}</span></p>
                   </div>
                 </div>
-              </div>
 
               <div className="text-right">
-                <h1 className="text-3xl font-black text-primary tracking-tight">RECEIPT</h1>
-                <div className="flex items-center justify-end gap-1.5 mt-2">
-                  <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-semibold ${isRefunded ? "border-amber-200 bg-amber-50 text-amber-700" : "border-secondary/30 bg-green-50 text-secondary"}`}>
-                    <CheckCircle className="w-3.5 h-3.5" /> {isRefunded ? "REFUNDED" : "PAID"}
+                <h1 className="text-2xl lg:text-3xl font-black text-primary tracking-tight">RECEIPT</h1>
+                <div className="flex items-center justify-end gap-1.5">
+                  <span className={`inline-flex items-center gap-1.5 lg:px-3 px-2 lg:py-1 py-0.5 rounded-full border text-xs font-semibold ${isRefunded ? "border-amber-200 bg-amber-50 text-amber-700" : "border-secondary/30 bg-green-50 text-secondary"}`}>
+                    <CheckCircle className="lg:size-3.5 size-3" /> {isRefunded ? "REFUNDED" : "PAID"}
                   </span>
                 </div>
                 <div className="mt-4 space-y-1 text-xs text-gray-500">

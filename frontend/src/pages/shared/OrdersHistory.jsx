@@ -2,7 +2,7 @@
 import { Link, useLocation, useNavigate, useOutletContext } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
-import { Eye } from "lucide-react";
+import { Eye, MoreVertical } from "lucide-react";
 import Loader from "../../components/shared/Loader.jsx";
 import { formatDate } from "../../utils/formatDate.js";
 import { getOrdersRequest, cancelOrderRequest } from "../../features/order/orderAPI.js";
@@ -17,6 +17,7 @@ const OrdersHistory = () => {
   const base = location.pathname.startsWith("/manager") ? "/manager" : "/vendor";
   const { orders, fetchOrdersLoading, cancelOrderLoading } = useSelector((state) => state.orders);
   const { globalSearch = "" } = useOutletContext() || {};
+  const [openMenu, setOpenMenu] = useState(null);
 
   useEffect(() => {
     const load = async () => {
@@ -35,6 +36,7 @@ const OrdersHistory = () => {
   const handleCancel = async (order) => {
     if (order.orderStatus === "cancelled") return;
     if (!window.confirm(`Cancel ${order.orderNumber}? Stock will be restored.`)) return;
+    setOpenMenu(null);
     try {
       dispatch(cancelOrderStart());
       const res = await cancelOrderRequest(order._id);
@@ -66,7 +68,7 @@ const OrdersHistory = () => {
           </Link>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden" onClick={() => openMenu && setOpenMenu(null)}>
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse min-w-[820px]">
               <thead>
@@ -96,14 +98,17 @@ const OrdersHistory = () => {
                     <td className="px-6 py-4 text-sm text-gray-600">{order.generatedBy?.name || "-"}</td>
                     <td className="px-6 py-4 text-sm text-gray-500">{formatDate(order.createdAt)}</td>
                     <td className="px-6 py-4 text-right">
-                      <div className="inline-flex items-center gap-2">
-                        <button onClick={() => navigate(`${base}/order-receipt`, { state: { order } })} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-medium text-gray-700 hover:bg-gray-50 cursor-pointer">
-                          <Eye className="w-3.5 h-3.5" /> View
+                      <div className="relative inline-block">
+                        <button onClick={(e) => { e.stopPropagation(); setOpenMenu(openMenu === order._id ? null : order._id); }} className="p-1.5 rounded-md hover:bg-gray-100 text-gray-400 cursor-pointer">
+                          <MoreVertical className="w-4 h-4" />
                         </button>
-                        {order.orderStatus !== "cancelled" && (
-                          <button disabled={cancelOrderLoading} onClick={() => handleCancel(order)} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-200 text-xs font-medium text-red-600 hover:bg-red-50 cursor-pointer disabled:opacity-60">
-                            Cancel
-                          </button>
+                        {openMenu === order._id && (
+                          <div onClick={(e)=>e.stopPropagation()} className="absolute right-0 mt-1 w-32 bg-white border border-gray-100 rounded-lg shadow-lg z-10 py-1 text-left">
+                            <button onClick={() => { setOpenMenu(null); navigate(`${base}/order-receipt`, { state: { order } }); }} className="w-full text-left px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors">View</button>
+                            {order.orderStatus !== "cancelled" && (
+                              <button disabled={cancelOrderLoading} onClick={() => handleCancel(order)} className="w-full text-left px-3 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors disabled:opacity-60">Cancel</button>
+                            )}
+                          </div>
                         )}
                       </div>
                     </td>
