@@ -16,9 +16,9 @@ const productSchema = new mongoose.Schema(
 
     sku: {
       type: String,
-      required: true,
       uppercase: true,
       trim: true,
+      default: "",
     },
 
     categoryId: {

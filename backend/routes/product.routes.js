@@ -4,6 +4,7 @@ import express from "express";
 import {
   addProduct,
   getProducts,
+  getProductById,
   updateProduct,
   deleteProduct,
 } from "../controllers/product.controller.js";
@@ -33,8 +34,15 @@ router.post(
 router.get(
   "/products", 
   verifyToken, 
-  authorizeRoles("vendor"), 
+  authorizeRoles("vendor", "manager"), 
   getProducts
+);
+
+router.get(
+  "/products/:id",
+  verifyToken,
+  authorizeRoles("vendor", "manager"),
+  getProductById
 );
 
 router.patch(

@@ -14,13 +14,15 @@ export const addProduct = async (req, res) => {
     purchaseDate,
   } = req.body;
 
-  // SKU duplicate check
-  const existingProduct = await Product.findOne({
-    sku,
-    vendorId: req.user.vendorId,
-  });
-
-  if (existingProduct) throw "SKU already exists.";
+  // SKU duplicate check (only when SKU provided)
+  const normalizedSku = sku?.trim();
+  if (normalizedSku) {
+    const existingProduct = await Product.findOne({
+      sku: normalizedSku.toUpperCase(),
+      vendorId: req.user.vendorId,
+    });
+    if (existingProduct) throw "SKU already exists.";
+  }
 
   // making sure category and supplier exist and active
   const [category, supplier] = await Promise.all([
@@ -41,7 +43,7 @@ export const addProduct = async (req, res) => {
   const product = await Product.create({
     vendorId: req.user.vendorId,
     name,
-    sku,
+    sku: normalizedSku ? normalizedSku.toUpperCase() : "",
     categoryId,
     supplierId,
     stock,
@@ -68,6 +70,23 @@ export const getProducts = async (req, res) => {
   res.status(200).json({
     success: true,
     products,
+  });
+};
+
+export const getProductById = async (req, res) => {
+  const { id } = req.params;
+  const product = await Product.findOne({
+    _id: id,
+    vendorId: req.user.vendorId,
+  })
+    .populate("categoryId", "categoryName")
+    .populate("supplierId", "supplierName phone email address");
+
+  if (!product) throw "Product not found.";
+
+  res.status(200).json({
+    success: true,
+    product,
   });
 };
 

@@ -3,9 +3,18 @@ import {
   Store,
   LifeBuoy,
 } from "lucide-react";
+import { useSelector } from "react-redux";
 import { vendorNavItems } from "../../data";
 
-const VendorSidebar = () => (
+const getInitials = (name = "") => {
+  const parts = name.trim().split(/s+/).filter(Boolean);
+  if (!parts.length) return "U";
+  return parts.slice(0, 2).map((p) => p[0].toUpperCase()).join("");
+};
+
+const VendorSidebar = () => {
+  const { user } = useSelector((state) => state.auth);
+  return (
   <aside className="w-60 sticky overflow-y-auto min-h-screen bg-primary flex flex-col shrink-0">
     {/* Brand */}
     <div className="px-6 py-5 border-b border-white/10">
@@ -54,11 +63,11 @@ const VendorSidebar = () => (
     <div className="px-4 py-3 border-t border-white/10">
       <div className="flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-white/5 transition-colors">
         <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center shrink-0">
-          <span className="text-white text-xs font-bold">HV</span>
+          <span className="text-white text-xs font-bold">{getInitials(user?.name)}</span>
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-white text-xs font-semibold truncate">Hales Vendor</p>
-          <p className="text-gray-400 text-[10px] truncate">Operations</p>
+          <p className="text-white text-xs font-semibold truncate">{user?.name || "Vendor"}</p>
+          <p className="text-gray-400 text-[10px] truncate capitalize">{user?.role || "vendor"}</p>
         </div>
       </div>
       <div className="mt-2 space-y-0.5">
@@ -75,5 +84,6 @@ const VendorSidebar = () => (
     </div>
   </aside>
 );
+};
 
 export default VendorSidebar;

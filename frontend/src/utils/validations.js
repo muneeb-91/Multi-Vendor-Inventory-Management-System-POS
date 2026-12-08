@@ -1,4 +1,4 @@
-import { toast } from "react-toastify";
+﻿import { toast } from "react-toastify";
 
 export const validateLoginForm = ({ email, password }) => {
   if (!email.trim()) {
@@ -27,37 +27,15 @@ export const validateSupplier = (formData) => {
   const phone = formData.phone.trim();
   const email = formData.email.trim();
   const address = formData.address.trim();
-
-  // Supplier Name
-  if (!supplierName) {
-    e.supplierName = "Supplier name is required.";
-  } else if (supplierName.length < 2) {
-    e.supplierName = "Must be at least 2 characters.";
-  } else if (supplierName.length > 30) {
-    e.supplierName = "Must be 30 characters or less.";
-  }
-
-  // Phone
-  if (!phone) {
-    e.phone = "Phone number is required.";
-  } else if (phone.length < 11) {
-    e.phone = "Must be at least 11 digits.";
-  } else if (phone.length > 15) {
-    e.phone = "Must be 15 digits or less.";
-  }
-
-  // Email (Optional)
-  if (email && !/^\S+@\S+\.\S+$/.test(email)) {
-    e.email = "Enter a valid email address.";
-  }
-
-  // Address
-  if (!address) {
-    e.address = "Address is required.";
-  } else if (address.length > 20) {
-    e.address = "Must be 20 characters or less.";
-  }
-
+  if (!supplierName) e.supplierName = "Supplier name is required.";
+  else if (supplierName.length < 2) e.supplierName = "Must be at least 2 characters.";
+  else if (supplierName.length > 30) e.supplierName = "Must be 30 characters or less.";
+  if (!phone) e.phone = "Phone number is required.";
+  else if (phone.length < 11) e.phone = "Must be at least 11 digits.";
+  else if (phone.length > 15) e.phone = "Must be 15 digits or less.";
+  if (email && !/^\S+@\S+\.\S+$/.test(email)) e.email = "Enter a valid email address.";
+  if (!address) e.address = "Address is required.";
+  else if (address.length > 20) e.address = "Must be 20 characters or less.";
   return e;
 };
 
@@ -65,103 +43,69 @@ export const validateCategory = (formData) => {
   const e = {};
   const name = formData.categoryName.trim();
   const desc = formData.description.trim();
-
-  // name
   if (!name) e.categoryName = "Category name is required.";
   else if (name.length < 2) e.categoryName = "Must be at least 2 characters.";
   else if (name.length > 25) e.categoryName = "Must be 25 characters or less.";
-
-  // description
   if (!desc) e.description = "Description is required.";
   else if (desc.length < 5) e.description = "Must be at least 5 characters.";
   else if (desc.length > 45) e.description = "Must be 45 characters or less.";
-
   return e;
 };
 
 export const validateEditCategory = (formData) => {
-    const e = {};
-    const name = formData.categoryName.trim();
-    const desc = formData.description.trim();
+  const e = {};
+  const name = formData.categoryName.trim();
+  const desc = formData.description.trim();
+  if (!name) e.categoryName = "Category name is required.";
+  else if (name.length < 2) e.categoryName = "Must be at least 2 characters.";
+  else if (name.length > 25) e.categoryName = "Must be 25 characters or less.";
+  if (!desc) e.description = "Description is required.";
+  else if (desc.length < 5) e.description = "Must be at least 5 characters.";
+  else if (desc.length > 45) e.description = "Must be 45 characters or less.";
+  return e;
+};
 
-    if (!name)           e.categoryName = "Category name is required.";
-    else if (name.length < 2)  e.categoryName = "Must be at least 2 characters.";
-    else if (name.length > 25) e.categoryName = "Must be 25 characters or less.";
-
-    if (!desc)           e.description = "Description is required.";
-    else if (desc.length < 5)  e.description = "Must be at least 5 characters.";
-    else if (desc.length > 45) e.description = "Must be 45 characters or less.";
-
-    return e;
-  };
-
-  export const validateEditSupplier = (formData) => {
+export const validateEditSupplier = (formData) => {
   const e = {};
   const supplierName = formData.supplierName.trim();
-  const phone        = formData.phone.trim();
-  const email        = formData.email.trim();
-  const address      = formData.address.trim();
-
-  if (!supplierName)              e.supplierName = "Supplier name is required.";
-  else if (supplierName.length < 2)  e.supplierName = "Must be at least 2 characters.";
+  const phone = formData.phone.trim();
+  const email = formData.email.trim();
+  const address = formData.address.trim();
+  if (!supplierName) e.supplierName = "Supplier name is required.";
+  else if (supplierName.length < 2) e.supplierName = "Must be at least 2 characters.";
   else if (supplierName.length > 30) e.supplierName = "Must be 30 characters or less.";
-
-  if (!phone)                e.phone = "Phone number is required.";
-  else if (phone.length < 11)    e.phone = "Must be at least 11 digits.";
-  else if (phone.length > 15)    e.phone = "Must be 15 digits or less.";
-
-  if (email && !/^\S+@\S+\.\S+$/.test(email))
-    e.email = "Enter a valid email address.";
-
-  if (!address)              e.address = "Address is required.";
-  else if (address.length > 20)  e.address = "Must be 20 characters or less.";
-
+  if (!phone) e.phone = "Phone number is required.";
+  else if (phone.length < 11) e.phone = "Must be at least 11 digits.";
+  else if (phone.length > 15) e.phone = "Must be 15 digits or less.";
+  if (email && !/^\S+@\S+\.\S+$/.test(email)) e.email = "Enter a valid email address.";
+  if (!address) e.address = "Address is required.";
+  else if (address.length > 20) e.address = "Must be 20 characters or less.";
   return e;
 };
 
 export const validateProduct = (formData) => {
   const errors = {};
+  if (!formData.name?.trim()) errors.name = "Product name is required.";
+  else if (formData.name.trim().length < 2) errors.name = "Product name must be at least 2 characters.";
+  else if (formData.name.trim().length > 50) errors.name = "Product name cannot exceed 50 characters.";
 
-  if (!formData.productName.trim()) {
-    errors.productName = "Product name is required.";
-  } else if (formData.productName.trim().length < 2) {
-    errors.productName = "Product name must be at least 2 characters.";
-  } else if (formData.productName.trim().length > 40) {
-    errors.productName = "Product name cannot exceed 40 characters.";
-  }
+  if (formData.sku?.trim() && formData.sku.trim().length < 2) errors.sku = "SKU must be at least 2 characters.";
+  if (!formData.categoryId) errors.categoryId = "Please select a category.";
+  if (!formData.supplierId) errors.supplierId = "Please select a supplier.";
 
-  if (!formData.category) {
-    errors.category = "Please select a category.";
-  }
-  if (!formData.supplier) {
-    errors.supplier = "Please select a supplier.";
-  }
+  if (formData.stock === "" || formData.stock === null || formData.stock === undefined) errors.stock = "Stock quantity is required.";
+  else if (Number(formData.stock) < 0) errors.stock = "Negative values are not allowed.";
 
-  if (
-    formData.stockQuantity === "" ||
-    formData.stockQuantity === null
-  ) {
-    errors.stockQuantity = "Stock quantity is required.";
-  } else if (Number(formData.stockQuantity) < 0) {
-    errors.stockQuantity = "Negative values are not allowed.";
-  }
+  if (formData.purchasePrice === "" || formData.purchasePrice === null || formData.purchasePrice === undefined) errors.purchasePrice = "Purchase price is required.";
+  else if (Number(formData.purchasePrice) < 0) errors.purchasePrice = "Negative values are not allowed.";
 
-  if (
-    formData.sellingPrice === "" ||
-    formData.sellingPrice === null
-  ) {
-    errors.sellingPrice = "Selling price is required.";
-  } else if (Number(formData.sellingPrice) < 0) {
-    errors.sellingPrice = "Negative values are not allowed.";
-  }
+  if (formData.sellingPrice === "" || formData.sellingPrice === null || formData.sellingPrice === undefined) errors.sellingPrice = "Selling price is required.";
+  else if (Number(formData.sellingPrice) < 0) errors.sellingPrice = "Negative values are not allowed.";
 
-    if (formData.purchaseDate) {
+  if (!formData.purchaseDate) errors.purchaseDate = "Purchase date is required.";
+  else {
     const today = new Date().toISOString().split("T")[0];
-
-    if (formData.purchaseDate > today) {
-      errors.purchaseDate = "Purchase date cannot be in the future.";
-    }
+    if (formData.purchaseDate > today) errors.purchaseDate = "Purchase date cannot be in the future.";
   }
-
   return errors;
 };

@@ -1,242 +1,118 @@
-import { Link } from "react-router-dom";
-import {
-  ArrowLeft,
-  Pencil,
-  Info,
-  Warehouse,
-  Truck,
-  TrendingUp,
-  Clock,
-  DollarSign,
-  AlertTriangle,
-} from "lucide-react";
-import { product, stockLocations, supplier, recentActivity, stockStyle, singleProductLabels, productPriceSummary } from "../../data";
-
-const inventoryValue = 514794;
-const inventoryChange = "+2.4%";
-
-const fmt = (n) =>
-  "$" + n.toLocaleString("en-US", { minimumFractionDigits: 0 });
+﻿import { useEffect } from "react";
+import { Link, useParams } from "react-router-dom";
+import { ArrowLeft, Info, Warehouse, Truck, DollarSign, Package } from "lucide-react";
+import { useDispatch, useSelector } from "react-redux";
+import { toast } from "react-toastify";
+import Loader from "../../components/shared/Loader.jsx";
+import { getProductByIdRequest } from "../../features/product/productAPI.js";
+import { fetchProductByIdSuccess, clearCurrentProduct } from "../../features/product/productSlice.js";
+import { formatDate } from "../../utils/formatDate.js";
 
 const ProductDetails = () => {
-  // reorder bar — percentage of threshold filled
-  const reorderPct = Math.min((supplier.currentStock / (supplier.reorderThreshold * 4)) * 100, 100);
+  const { id } = useParams();
+  const dispatch = useDispatch();
+  const { currentProduct: p } = useSelector((state) => state.products);
+  const base = window.location.pathname.startsWith("/manager") ? "/manager" : "/vendor";
+
+  useEffect(() => {
+    const load = async () => {
+      try {
+        const res = await getProductByIdRequest(id);
+        dispatch(fetchProductByIdSuccess(res.product));
+      } catch (error) {
+        toast.error(error.response?.data?.error || "Failed to load product.");
+      }
+    };
+    load();
+    return () => dispatch(clearCurrentProduct());
+  }, [id, dispatch]);
+
+  if (!p) return <Loader className="py-16 text-gray-500" />;
+
+  const totalValue = Number(p.stock || 0) * Number(p.purchasePrice || 0);
+  const margin = Number(p.sellingPrice || 0) - Number(p.purchasePrice || 0);
+  const stockLabel = p.stock === 0 ? "Out of Stock" : p.stock <= 5 ? "Low Stock" : "In Stock";
+  const stockStyle = p.stock === 0 ? "bg-red-100 text-red-600" : p.stock <= 5 ? "bg-amber-100 text-amber-700" : "bg-green-100 text-green-700";
 
   return (
     <div className="space-y-5">
+      <Link to={`${base}/products`} className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-primary transition-colors">
+        <ArrowLeft className="w-4 h-4" /> Back to Products
+      </Link>
 
-      {/* Back */}
-      <div className="flex items-center gap-2">
-        <Link
-          to="/vendor/products"
-          className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-primary transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" /> Back to Products
-        </Link>
-      </div>
-
-      {/* Page header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div className="flex items-center gap-3 flex-wrap">
-          <h1 className="text-2xl font-bold text-primary">{product.name}</h1>
-          <span className="px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-700 border border-green-200">
-            {product.status}
+          <h1 className="text-2xl font-bold text-primary">{p.name}</h1>
+          <span className={`px-3 py-1 rounded-full text-xs font-semibold border ${p.status === "active" ? "bg-green-100 text-green-700 border-green-200" : "bg-gray-100 text-gray-600 border-gray-200"}`}>
+            {p.status === "active" ? "Active" : "Inactive"}
           </span>
-        </div>
-        <div className="flex gap-2 self-start sm:self-auto">
-          <button className="flex items-center gap-2 border border-gray-200 px-4 py-2 rounded-lg text-sm font-medium text-primary hover:bg-gray-50 cursor-pointer transition-colors">
-            <Pencil className="w-3.5 h-3.5" /> Edit Product
-          </button>
         </div>
       </div>
 
-      {/* Main grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-
-        {/* ── LEFT: 2 col span ─────────────────────────────────────── */}
         <div className="lg:col-span-2 space-y-5">
-
-          {/* Product Information card */}
           <div className="bg-white border border-gray-100 rounded-xl overflow-hidden">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-              <div className="flex items-center gap-2">
-                <Info className="w-4 h-4 text-secondary" />
-                <h2 className="font-semibold text-primary">Product Information</h2>
-              </div>
+            <div className="flex items-center gap-2 px-5 py-4 border-b border-gray-100">
+              <Info className="w-4 h-4 text-secondary" />
+              <h2 className="font-semibold text-primary">Product Information</h2>
             </div>
-            <div className="p-5">
-              <div className="flex flex-col sm:flex-row gap-5">
-                {/* Image placeholder */}
-                <div className="w-full sm:w-48 h-44 rounded-xl bg-gray-100 flex items-center justify-center shrink-0 overflow-hidden border border-gray-100">
-                  <div className="flex flex-col items-center gap-2 text-gray-300">
-                    <svg className="w-12 h-12" fill="none" stroke="currentColor" strokeWidth="1.2" viewBox="0 0 24 24">
-                      <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/>
-                      <path d="m21 15-5-5L5 21"/>
-                    </svg>
-                    <span className="text-xs">Product Image</span>
-                  </div>
-                </div>
-
-                {/* Details grid */}
-                <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {singleProductLabels.map((f) => (
-                    <div key={f.label}>
-                      <p className="text-xs text-gray-400 uppercase tracking-wide mb-0.5">{f.label}</p>
-                      <p className="text-sm font-medium text-primary">{f.value}</p>
-                    </div>
-                  ))}
-                  <div className="sm:col-span-2">
-                    <p className="text-xs text-gray-400 uppercase tracking-wide mb-0.5">Description</p>
-                    <p className="text-sm text-gray-600 leading-relaxed">{product.description}</p>
-                  </div>
-                </div>
-              </div>
+            <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div><p className="text-xs text-gray-400 uppercase tracking-wide mb-0.5">SKU</p><p className="text-sm font-medium text-primary">{p.sku}</p></div>
+              <div><p className="text-xs text-gray-400 uppercase tracking-wide mb-0.5">Category</p><p className="text-sm font-medium text-primary">{p.categoryId?.categoryName || "-"}</p></div>
+              <div><p className="text-xs text-gray-400 uppercase tracking-wide mb-0.5">Selling Price</p><p className="text-sm font-medium text-primary">Rs {Number(p.sellingPrice || 0).toLocaleString()}</p></div>
+              <div><p className="text-xs text-gray-400 uppercase tracking-wide mb-0.5">Purchase Price</p><p className="text-sm font-medium text-primary">Rs {Number(p.purchasePrice || 0).toLocaleString()}</p></div>
+              <div><p className="text-xs text-gray-400 uppercase tracking-wide mb-0.5">Purchase Date</p><p className="text-sm font-medium text-primary">{p.purchaseDate ? formatDate(p.purchaseDate) : "-"}</p></div>
+              <div><p className="text-xs text-gray-400 uppercase tracking-wide mb-0.5">Created</p><p className="text-sm font-medium text-primary">{p.createdAt ? formatDate(p.createdAt) : "-"}</p></div>
             </div>
           </div>
 
-          {/* Stock Information card */}
           <div className="bg-white border border-gray-100 rounded-xl overflow-hidden">
             <div className="flex items-center gap-2 px-5 py-4 border-b border-gray-100">
               <Warehouse className="w-4 h-4 text-secondary" />
               <h2 className="font-semibold text-primary">Stock Information</h2>
             </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="text-left text-xs text-gray-400 uppercase tracking-wide bg-gray-50 border-b border-gray-100">
-                    <th className="px-5 py-3 font-medium">Location</th>
-                    <th className="px-5 py-3 font-medium text-right">Available</th>
-                    <th className="px-5 py-3 font-medium text-right">Reserved</th>
-                    <th className="px-5 py-3 font-medium">Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {stockLocations.map((s) => (
-                    <tr key={s.location} className="border-b border-gray-50 hover:bg-gray-50 transition-colors">
-                      <td className="px-5 py-3.5 font-medium text-primary">{s.location}</td>
-                      <td className="px-5 py-3.5 text-right text-gray-700">{s.available}</td>
-                      <td className="px-5 py-3.5 text-right text-gray-500">{s.reserved}</td>
-                      <td className="px-5 py-3.5">
-                        <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${stockStyle(s.status)}`}>
-                          {s.status}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            {/* Low stock warning */}
-            <div className="flex items-center gap-2 px-5 py-3 border-t border-gray-100 bg-red-50">
-              <AlertTriangle className="w-3.5 h-3.5 text-red-500 shrink-0" />
-              <p className="text-xs text-red-600">
-                West Coast Dist. is running low. Consider restocking soon.
-              </p>
-            </div>
-          </div>
-
-          {/* Recent Activity */}
-          <div className="bg-white border border-gray-100 rounded-xl p-5">
-            <h2 className="font-semibold text-primary mb-4">Recent Activity</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              {recentActivity.map((a) => (
-                <div key={a.label} className="flex items-center gap-3 p-3.5 rounded-xl bg-gray-50 border border-gray-100">
-                  <div className="w-9 h-9 rounded-lg bg-white border border-gray-100 flex items-center justify-center shrink-0">
-                    <a.icon className="w-4 h-4 text-secondary" />
-                  </div>
-                  <div>
-                    <p className="text-xs text-gray-400">{a.label}</p>
-                    <p className="text-sm font-semibold text-primary">{a.value}</p>
-                  </div>
+            <div className="p-5 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 rounded-lg bg-indigo-50 flex items-center justify-center">
+                  <Package className="w-5 h-5 text-indigo-500" />
                 </div>
-              ))}
+                <div>
+                  <p className="text-xs text-gray-400">Available Stock</p>
+                  <p className="text-2xl font-bold text-primary">{p.stock}</p>
+                </div>
+              </div>
+              <span className={`px-3 py-1 rounded-full text-xs font-semibold ${stockStyle}`}>{stockLabel}</span>
             </div>
           </div>
-
         </div>
 
-        {/* ── RIGHT: 1 col ─────────────────────────────────────────── */}
         <div className="space-y-5">
-
-          {/* Total Inventory Value */}
           <div className="bg-white border border-gray-100 rounded-xl p-5">
-            <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-3">
-              Total Inventory Value
-            </p>
-            <div className="flex items-end justify-between">
-              <p className="text-3xl font-bold text-primary">{fmt(inventoryValue)}</p>
-              <span className="flex items-center gap-1 text-xs font-semibold text-secondary bg-green-50 px-2 py-1 rounded-full mb-1">
-                <TrendingUp className="w-3 h-3" />
-                {inventoryChange}
-              </span>
-            </div>
-            <p className="text-xs text-gray-400 mt-1">
-              Based on {supplier.currentStock} units × {supplier.unitCost}
-            </p>
+            <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-3">Total Inventory Value</p>
+            <p className="text-3xl font-bold text-primary">Rs {totalValue.toLocaleString()}</p>
+            <p className="text-xs text-gray-400 mt-1">Based on {p.stock} units x Rs {Number(p.purchasePrice || 0).toLocaleString()}</p>
           </div>
 
-          {/* Supplier Information */}
           <div className="bg-white border border-gray-100 rounded-xl overflow-hidden">
             <div className="flex items-center gap-2 px-5 py-4 border-b border-gray-100">
               <Truck className="w-4 h-4 text-secondary" />
               <h2 className="font-semibold text-primary">Supplier Info</h2>
             </div>
-            <div className="p-5 space-y-4">
-              <div>
-                <p className="text-xs text-gray-400 mb-0.5">Primary Vendor</p>
-                <p className="text-sm font-semibold text-primary">{supplier.primaryVendor}</p>
-                <button className="text-xs text-secondary hover:underline mt-0.5 cursor-pointer">
-                  View Vendor Profile
-                </button>
-              </div>
-              <div className="flex items-center gap-2">
-                <Clock className="w-3.5 h-3.5 text-gray-400 shrink-0" />
-                <div>
-                  <p className="text-xs text-gray-400">Lead Time</p>
-                  <p className="text-sm font-medium text-primary">{supplier.leadTime}</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <DollarSign className="w-3.5 h-3.5 text-gray-400 shrink-0" />
-                <div>
-                  <p className="text-xs text-gray-400">Unit Cost</p>
-                  <p className="text-sm font-medium text-primary">{supplier.unitCost}</p>
-                </div>
-              </div>
-
-              <hr className="border-gray-100" />
-
-              {/* Auto-Reorder Threshold */}
-              <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <p className="text-xs text-gray-400">Auto-Reorder Threshold</p>
-                  <span className="text-xs font-semibold text-primary">{supplier.reorderThreshold} Units</span>
-                </div>
-                <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-secondary rounded-full transition-all"
-                    style={{ width: `${reorderPct}%` }}
-                  />
-                </div>
-                <p className="text-xs text-gray-400 mt-1">
-                  {supplier.currentStock} units in stock across all locations
-                </p>
-              </div>
+            <div className="p-5 space-y-3">
+              <div><p className="text-xs text-gray-400 mb-0.5">Supplier</p><p className="text-sm font-semibold text-primary">{p.supplierId?.supplierName || "-"}</p></div>
+              <div><p className="text-xs text-gray-400 mb-0.5">Phone</p><p className="text-sm text-primary">{p.supplierId?.phone || "-"}</p></div>
+              <div><p className="text-xs text-gray-400 mb-0.5">Email</p><p className="text-sm text-primary break-all">{p.supplierId?.email || "-"}</p></div>
+              <div><p className="text-xs text-gray-400 mb-0.5">Address</p><p className="text-sm text-primary">{p.supplierId?.address || "-"}</p></div>
             </div>
           </div>
 
-          {/* Quick price summary */}
           <div className="bg-white border border-gray-100 rounded-xl p-5 space-y-3">
             <h2 className="font-semibold text-primary">Price Summary</h2>
             <hr className="border-gray-100" />
-            {productPriceSummary.map((r) => (
-              <div key={r.label} className="flex items-center justify-between text-sm">
-                <span className="text-gray-500">{r.label}</span>
-                <span className="font-semibold text-primary">{r.value}</span>
-              </div>
-            ))}
+            <div className="flex items-center justify-between text-sm"><span className="text-gray-500">Selling Price</span><span className="font-semibold text-primary">Rs {Number(p.sellingPrice || 0).toLocaleString()}</span></div>
+            <div className="flex items-center justify-between text-sm"><span className="text-gray-500">Purchase Price</span><span className="font-semibold text-primary">Rs {Number(p.purchasePrice || 0).toLocaleString()}</span></div>
+            <div className="flex items-center justify-between text-sm"><span className="text-gray-500">Gross Margin / unit</span><span className={`font-semibold ${margin >= 0 ? "text-secondary" : "text-red-500"}`}>Rs {margin.toLocaleString()}</span></div>
           </div>
-
         </div>
       </div>
     </div>

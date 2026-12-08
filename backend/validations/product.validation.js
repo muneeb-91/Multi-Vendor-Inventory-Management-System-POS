@@ -2,7 +2,7 @@ import { joi } from "../config/joi.js";
 
 export const addProductSchema = joi.object({
   name: joi.string().trim().required(),
-  sku: joi.string().trim().uppercase().required(),
+  sku: joi.string().trim().uppercase().allow("", null),
   categoryId: joi.string().required(),
   supplierId: joi.string().required(),
   stock: joi.number().min(0).required(),
@@ -13,7 +13,7 @@ export const addProductSchema = joi.object({
 
 export const updateProductSchema = joi.object({
   name: joi.string().trim(),
-  sku: joi.string().trim().uppercase(),
+  sku: joi.string().trim().uppercase().allow("", null),
   categoryId: joi.string(),
   supplierId: joi.string(),
   stock: joi.number().min(0),

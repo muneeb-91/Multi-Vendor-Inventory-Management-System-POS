@@ -17,11 +17,15 @@ import {
   toggleSupplierStatusStart,
   toggleSupplierStatusSuccess,
   toggleSupplierStatusFailure,
+  deleteSupplierStart,
+  deleteSupplierSuccess,
+  deleteSupplierFailure,
 } from "../../features/supplier/supplierSlice";
 import { supplierStats } from "../../data/index.js";
 import {
   getAllSuppliersRequest,
   toggleSupplierStatusRequest,
+  deleteSupplierRequest,
 } from "../../features/supplier/supplierAPI";
 
 import Pagination from "../../components/shared/Pagination";
@@ -67,6 +71,21 @@ const Suppliers = () => {
       setOpenMenu(null);
     } catch (error) {
       dispatch(toggleSupplierStatusFailure());
+      console.log(error);
+      toast.error(error.response?.data?.error || "Something went wrong.");
+    }
+  };
+
+  const handleDeleteSupplier = async (supplierId) => {
+    if (!window.confirm("Are you sure you want to delete this supplier?")) return;
+    try {
+      dispatch(deleteSupplierStart());
+      const res = await deleteSupplierRequest(supplierId);
+      dispatch(deleteSupplierSuccess(supplierId));
+      toast.success(res.message || "Supplier deleted successfully.");
+      setOpenMenu(null);
+    } catch (error) {
+      dispatch(deleteSupplierFailure());
       console.log(error);
       toast.error(error.response?.data?.error || "Something went wrong.");
     }
@@ -173,7 +192,7 @@ const Suppliers = () => {
                 className="text-sm text-gray-600"
                 onChange={(e) => {
                   setStatus(e.target.value);
-                  setPage(1);
+                  setCurrentPage(1);
                 }}
               >
                 <option value="all">All</option>

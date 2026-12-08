@@ -1,11 +1,17 @@
-import { useState } from "react";
-import { Outlet } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Outlet, useLocation } from "react-router-dom";
 import VendorSidebar from "../components/vendor/VendorSidebar";
 import VendorTopNavbar from "../components/vendor/VendorTopNavbar";
 
 
 const VendorLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [globalSearch, setGlobalSearch] = useState("");
+  const location = useLocation();
+
+  useEffect(() => {
+    setGlobalSearch("");
+  }, [location.pathname]);
 
   return (
     <div className="flex min-h-screen bg-tertiary">
@@ -35,9 +41,9 @@ const VendorLayout = () => {
 
       {/* Main */}
       <div className="flex-1 flex flex-col min-w-0">
-        <VendorTopNavbar onMenuToggle={() => setSidebarOpen((p) => !p)} />
+        <VendorTopNavbar onMenuToggle={() => setSidebarOpen((p) => !p)} searchValue={globalSearch} onSearchChange={setGlobalSearch} />
         <main className="flex-1 p-6">
-          <Outlet />
+          <Outlet context={{ globalSearch, setGlobalSearch }} />
         </main>
       </div>
 

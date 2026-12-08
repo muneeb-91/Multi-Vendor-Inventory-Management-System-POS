@@ -3,9 +3,18 @@ import {
   Store,
   LifeBuoy,
 } from "lucide-react";
+import { useSelector } from "react-redux";
 import { managerNavItems } from "../../data";
 
-const ManagerSidebar = () => (
+const getInitials = (name = "") => {
+  const parts = name.trim().split(/s+/).filter(Boolean);
+  if (!parts.length) return "U";
+  return parts.slice(0, 2).map((p) => p[0].toUpperCase()).join("");
+};
+
+const ManagerSidebar = () => {
+  const { user } = useSelector((state) => state.auth);
+  return (
   <aside className="w-60 min-h-screen bg-primary flex flex-col shrink-0">
 
     {/* Brand */}
@@ -55,11 +64,11 @@ const ManagerSidebar = () => (
     <div className="px-4 py-3 border-t border-white/10">
       <div className="flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-white/5 transition-colors">
         <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center shrink-0">
-          <span className="text-white text-xs font-bold">AM</span>
+          <span className="text-white text-xs font-bold">{getInitials(user?.name)}</span>
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-white text-xs font-semibold truncate">Alex Manager</p>
-          <p className="text-gray-400 text-[10px] truncate">Operations</p>
+          <p className="text-white text-xs font-semibold truncate">{user?.name || "Manager"}</p>
+          <p className="text-gray-400 text-[10px] truncate capitalize">{user?.role || "manager"}</p>
         </div>
       </div>
       <div className="mt-2 space-y-0.5">
@@ -77,5 +86,6 @@ const ManagerSidebar = () => (
 
   </aside>
 );
+};
 
 export default ManagerSidebar;

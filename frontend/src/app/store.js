@@ -3,6 +3,8 @@ import authReducer from "../features/auth/authSlice.js";
 import vendorReducer from "../features/vendor/vendorSlice.js";
 import categoryReducer from '../features/category/categorySlice.js';
 import supplierReducer from '../features/supplier/supplierSlice.js'
+import productReducer from '../features/product/productSlice.js'
+import orderReducer from '../features/order/orderSlice.js'
 
 export const store = configureStore({
   reducer: {
@@ -10,5 +12,7 @@ export const store = configureStore({
     vendors: vendorReducer,
     categories: categoryReducer,
     suppliers: supplierReducer,
+    products: productReducer,
+    orders: orderReducer,
   },
 });

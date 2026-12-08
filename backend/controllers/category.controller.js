@@ -88,7 +88,8 @@ export const toggleCategoryStatus = async (req, res) => {
 
 export const updateCategory = async (req, res) => {
   const { id } = req.params;
-  const { name, description } = req.body;
+  const { categoryName, name, description } = req.body;
+  const nextName = (categoryName ?? name ?? "").trim();
 
   const category = await Category.findOne({
     _id: id,
@@ -99,8 +100,15 @@ export const updateCategory = async (req, res) => {
     throw "Category not found.";
   }
 
-  category.name = name;
-  category.description = description;
+  const existingCategory = await Category.findOne({
+    _id: { $ne: id },
+    vendorId: req.user.vendorId,
+    categoryName: { $regex: new RegExp(`^${nextName}$`, "i") },
+  });
+  if (existingCategory) throw "Category already exists.";
+
+  category.categoryName = nextName;
+  category.description = description?.trim() ?? category.description;
 
   await category.save();
 
