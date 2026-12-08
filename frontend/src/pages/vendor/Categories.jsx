@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Plus, Search, MoreVertical, Tag } from "lucide-react";
+import { Plus, MoreVertical, Tag } from "lucide-react";
 import Loader from "../../components/shared/Loader.jsx";
 import { formatDate } from "../../utils/formatDate.js";
 import { useEffect } from "react";
@@ -23,14 +23,14 @@ import {
   toggleCategoryStatusRequest,
   deleteCategoryRequest,
 } from "../../features/category/categoryAPI.js";
-import { Link } from "react-router-dom";
+import { Link, useOutletContext } from "react-router-dom";
 import Pagination from "../../components/shared/Pagination.jsx";
 import { toast } from "react-toastify";
 import EditCategoryModal from "../../modals/EditCategoryModal.jsx";
 
 const Categories = () => {
   const [page, setPage] = useState(1);
-  const [search, setSearch] = useState("");
+  const { globalSearch = "" } = useOutletContext() || {};
   const [status, setStatus] = useState("all");
   const [openMenu, setOpenMenu] = useState(null);
   const [editingCategory, setEditingCategory] = useState(null);
@@ -79,6 +79,8 @@ const Categories = () => {
   };
 
   // fetching categories and setting states through redux toolkit
+  useEffect(() => { setPage(1); }, [globalSearch, status]);
+
   useEffect(() => {
     const getCategories = async () => {
       try {
@@ -86,7 +88,7 @@ const Categories = () => {
         const res = await getAllCategoriesRequest({
           page,
           limit: 5,
-          search,
+          search: globalSearch,
           status,
         });
         dispatch(fetchCategoriesSuccess(res));
@@ -97,7 +99,7 @@ const Categories = () => {
     };
 
     getCategories();
-  }, [page, search, status]);
+  }, [page, globalSearch, status, dispatch]);
 
   return (
     <div className="space-y-6">
@@ -122,23 +124,11 @@ const Categories = () => {
       <div className="bg-white border border-gray-100 rounded-xl overflow-hidden">
         {/* Filter bar */}
         <div className="flex items-center gap-3 px-5 py-4 border-b border-gray-100">
-          <div className="relative w-full sm:w-64">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
-            <input
-              type="text"
-              placeholder="Filter categories..."
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
-              className="w-full pl-9 pr-4 py-2 rounded-lg border border-gray-200 text-sm text-gray-700 placeholder-gray-400 outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/20 transition-all"
-            />
-          </div>
-          <button className="ml-auto p-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 text-gray-500 cursor-pointer">
+          <p className="text-sm text-gray-500">Use the top search bar to filter categories.</p>
+          <div className="ml-auto p-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 text-gray-500 cursor-pointer">
             <select
               value={status}
-              className="text-sm text-gray-600"
+              className="text-sm text-gray-600 bg-transparent outline-none"
               onChange={(e) => {
                 setStatus(e.target.value);
                 setPage(1);
@@ -148,7 +138,7 @@ const Categories = () => {
               <option value="active">Active</option>
               <option value="inactive">Inactive</option>
             </select>
-          </button>
+          </div>
         </div>
 
         {/* Table */}
