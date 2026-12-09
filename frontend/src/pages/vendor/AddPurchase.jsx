@@ -115,10 +115,10 @@ const AddPurchase = () => {
         <section className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className={labelClass}>Supplier <span className="text-red-400">*</span></label>
-            <select value={form.supplierId} onChange={(e) => setField("supplierId", e.target.value)} className={`${inputClass} cursor-pointer`}>
-              <option value="">Select supplier</option>
+            <select value={form.supplierId} onChange={(e) => setField("supplierId", e.target.value)} className={`${inputClass} cursor-pointer bg-white text-primary`}>
+              <option value="" style={{ color: "#0F172A", backgroundColor: "#ffffff" }}>Select supplier</option>
               {suppliers.map((s) => (
-                <option key={s._id} value={s._id}>{s.companyName}</option>
+                <option key={s._id} value={s._id} style={{ color: "#0F172A", backgroundColor: "#ffffff" }}>{s.companyName}</option>
               ))}
             </select>
           </div>

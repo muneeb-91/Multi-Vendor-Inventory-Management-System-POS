@@ -26,10 +26,8 @@ const EditProduct = () => {
     name: "",
     sku: "",
     categoryId: "",
-    stock: "",
     sellingPrice: "",
     purchasePrice: "",
-    purchaseDate: "",
     status: "active",
   });
 
@@ -48,10 +46,8 @@ const EditProduct = () => {
           name: p?.name || "",
           sku: p?.sku || "",
           categoryId: p?.categoryId?._id || p?.categoryId || "",
-          stock: p?.stock ?? "",
           sellingPrice: p?.sellingPrice ?? "",
           purchasePrice: p?.purchasePrice ?? "",
-          purchaseDate: p?.purchaseDate ? String(p.purchaseDate).slice(0, 10) : "",
           status: p?.status || "active",
         });
       } catch (error) {
@@ -67,7 +63,7 @@ const EditProduct = () => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
     if (errors[name]) setErrors((prev) => ({ ...prev, [name]: "" }));
-    if (["stock", "sellingPrice", "purchasePrice"].includes(name) && value !== "" && Number(value) < 0) {
+    if (["sellingPrice", "purchasePrice"].includes(name) && value !== "" && Number(value) < 0) {
       setErrors((prev) => ({ ...prev, [name]: "Negative values are not allowed." }));
     }
   };
@@ -86,10 +82,8 @@ const EditProduct = () => {
         name: formData.name.trim(),
         sku: formData.sku.trim().toUpperCase(),
         categoryId: formData.categoryId,
-        stock: Number(formData.stock),
         sellingPrice: Number(formData.sellingPrice),
         purchasePrice: Number(formData.purchasePrice),
-        purchaseDate: formData.purchaseDate,
         status: formData.status,
       };
       const res = await updateProductRequest(id, payload);
@@ -120,7 +114,7 @@ const EditProduct = () => {
 
       <div>
         <h1 className="text-2xl font-bold text-primary">Edit Product</h1>
-        <p className="text-sm text-gray-500 mt-0.5">Update product details, pricing, and stock.</p>
+        <p className="text-sm text-gray-500 mt-0.5">Update product details and pricing. Stock is managed through Purchases.</p>
       </div>
 
       <div className="bg-white border border-gray-100 rounded-xl p-6">
@@ -178,11 +172,11 @@ const EditProduct = () => {
             <h2 className="text-base font-semibold text-primary">Inventory &amp; Pricing</h2>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label className={labelClass}>Stock Quantity <span className="text-red-400">*</span></label>
-              <input type="number" name="stock" placeholder="0" value={formData.stock} onChange={handleChange} min="0" className={inputClass("stock")} />
-              {errors.stock && <p className="text-xs text-red-500 mt-1">{errors.stock}</p>}
+              <label className={labelClass}>Stock Quantity</label>
+              <input type="text" value={currentProduct?.stock ?? 0} readOnly disabled className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-500 bg-gray-50 cursor-not-allowed" />
+              <p className="text-xs text-gray-400 mt-1">Managed through Purchases.</p>
             </div>
             <div>
               <label className={labelClass}>Purchase Price <span className="text-red-400">*</span></label>
@@ -199,11 +193,6 @@ const EditProduct = () => {
                 <input type="number" name="sellingPrice" placeholder="0.00" step="0.01" min="0" value={formData.sellingPrice} onChange={handleChange} className={`${inputClass("sellingPrice")} pl-9`} />
               </div>
               {errors.sellingPrice && <p className="text-xs text-red-500 mt-1">{errors.sellingPrice}</p>}
-            </div>
-            <div>
-              <label className={labelClass}>Purchase Date <span className="text-red-400">*</span></label>
-              <input type="date" name="purchaseDate" value={formData.purchaseDate} onChange={handleChange} className={`${inputClass("purchaseDate")} text-gray-600`} />
-              {errors.purchaseDate && <p className="text-xs text-red-500 mt-1">{errors.purchaseDate}</p>}
             </div>
           </div>
         </section>

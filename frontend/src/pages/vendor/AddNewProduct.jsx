@@ -18,10 +18,8 @@ const AddNewProduct = () => {
     name: "",
     sku: "",
     categoryId: "",
-    stock: "",
     sellingPrice: "",
     purchasePrice: "",
-    purchaseDate: "",
   });
 
   useEffect(() => {
@@ -40,7 +38,7 @@ const AddNewProduct = () => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
     if (errors[name]) setErrors((prev) => ({ ...prev, [name]: "" }));
-    if (["stock", "sellingPrice", "purchasePrice"].includes(name) && value !== "" && Number(value) < 0) {
+    if (["sellingPrice", "purchasePrice"].includes(name) && value !== "" && Number(value) < 0) {
       setErrors((prev) => ({ ...prev, [name]: "Negative values are not allowed." }));
     }
   };
@@ -58,10 +56,8 @@ const AddNewProduct = () => {
       const payload = {
         name: formData.name.trim(),
         categoryId: formData.categoryId,
-        stock: Number(formData.stock),
         sellingPrice: Number(formData.sellingPrice),
         purchasePrice: Number(formData.purchasePrice),
-        purchaseDate: formData.purchaseDate,
       };
       const sku = formData.sku.trim();
       if (sku) payload.sku = sku.toUpperCase();
@@ -137,15 +133,10 @@ const AddNewProduct = () => {
         <section>
           <div className="flex items-center gap-2 mb-5">
             <Package className="w-4 h-4 text-secondary" />
-            <h2 className="text-base font-semibold text-primary">Inventory &amp; Pricing</h2>
+            <h2 className="text-base font-semibold text-primary">Pricing</h2>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div>
-              <label className={labelClass}>Stock Quantity <span className="text-red-400">*</span></label>
-              <input type="number" name="stock" placeholder="0" value={formData.stock} onChange={handleChange} min="0" className={inputClass("stock")} />
-              {errors.stock && <p className="text-xs text-red-500 mt-1">{errors.stock}</p>}
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className={labelClass}>Purchase Price <span className="text-red-400">*</span></label>
               <div className="relative">
@@ -162,12 +153,11 @@ const AddNewProduct = () => {
               </div>
               {errors.sellingPrice && <p className="text-xs text-red-500 mt-1">{errors.sellingPrice}</p>}
             </div>
-            <div>
-              <label className={labelClass}>Purchase Date <span className="text-red-400">*</span></label>
-              <input type="date" name="purchaseDate" value={formData.purchaseDate} onChange={handleChange} className={`${inputClass("purchaseDate")} text-gray-600`} />
-              {errors.purchaseDate && <p className="text-xs text-red-500 mt-1">{errors.purchaseDate}</p>}
-            </div>
           </div>
+
+          <p className="text-xs text-gray-400 mt-4">
+            Stock starts at 0. Quantities are added from the Purchases section.
+          </p>
         </section>
 
         <hr className="border-gray-100 my-6" />

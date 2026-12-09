@@ -45,7 +45,7 @@ export const getExpenses = async (req, res) => {
       acc[e.expenseType] = (acc[e.expenseType] || 0) + (e.amount || 0);
       return acc;
     },
-    { rent: 0, salary: 0, other: 0 },
+    { general: 0, rent: 0, utilities: 0, salaries: 0, transport: 0, packaging: 0, maintenance: 0, marketing: 0 },
   );
 
   res.status(200).json({

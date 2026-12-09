@@ -159,20 +159,11 @@ export const validateProduct = (formData) => {
   if (formData.sku?.trim() && formData.sku.trim().length < 2) errors.sku = "SKU must be at least 2 characters.";
   if (!formData.categoryId) errors.categoryId = "Please select a category.";
 
-
-  if (formData.stock === "" || formData.stock === null || formData.stock === undefined) errors.stock = "Stock quantity is required.";
-  else if (Number(formData.stock) < 0) errors.stock = "Negative values are not allowed.";
-
   if (formData.purchasePrice === "" || formData.purchasePrice === null || formData.purchasePrice === undefined) errors.purchasePrice = "Purchase price is required.";
   else if (Number(formData.purchasePrice) < 0) errors.purchasePrice = "Negative values are not allowed.";
 
   if (formData.sellingPrice === "" || formData.sellingPrice === null || formData.sellingPrice === undefined) errors.sellingPrice = "Selling price is required.";
   else if (Number(formData.sellingPrice) < 0) errors.sellingPrice = "Negative values are not allowed.";
 
-  if (!formData.purchaseDate) errors.purchaseDate = "Purchase date is required.";
-  else {
-    const today = new Date().toISOString().split("T")[0];
-    if (formData.purchaseDate > today) errors.purchaseDate = "Purchase date cannot be in the future.";
-  }
   return errors;
 };

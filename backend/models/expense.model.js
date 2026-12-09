@@ -9,7 +9,7 @@ const expenseSchema = new mongoose.Schema(
     },
     expenseType: {
       type: String,
-      enum: ["rent", "salary", "other"],
+      enum: ["general", "rent", "utilities", "salaries", "transport", "packaging", "maintenance", "marketing"],
       required: true,
     },
     amount: {

@@ -53,7 +53,6 @@ const productSchema = new mongoose.Schema(
 
     purchaseDate: {
       type: Date,
-      required: true,
     },
 
     status: {

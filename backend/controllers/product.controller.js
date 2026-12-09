@@ -6,10 +6,8 @@ export const addProduct = async (req, res) => {
     name,
     sku,
     categoryId,
-    stock,
     sellingPrice,
     purchasePrice,
-    purchaseDate,
   } = req.body;
 
   // SKU duplicate check (only when SKU provided)
@@ -35,10 +33,9 @@ export const addProduct = async (req, res) => {
     name,
     sku: normalizedSku ? normalizedSku.toUpperCase() : "",
     categoryId,
-    stock,
+    stock: 0,
     sellingPrice,
     purchasePrice,
-    purchaseDate,
   });
 
   res.status(201).json({
@@ -92,10 +89,8 @@ export const updateProduct = async (req, res) => {
     name,
     sku,
     categoryId,
-    stock,
     sellingPrice,
     purchasePrice,
-    purchaseDate,
     status,
   } = req.body;
 
@@ -125,10 +120,8 @@ export const updateProduct = async (req, res) => {
   }
 
   if (name !== undefined) product.name = name;
-  if (stock !== undefined) product.stock = stock;
   if (sellingPrice !== undefined) product.sellingPrice = sellingPrice;
   if (purchasePrice !== undefined) product.purchasePrice = purchasePrice;
-  if (purchaseDate !== undefined) product.purchaseDate = purchaseDate;
   if (status !== undefined) product.status = status;
 
   await product.save();
