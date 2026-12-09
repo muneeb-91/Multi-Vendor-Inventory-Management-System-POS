@@ -9,7 +9,7 @@ export const login = async (req, res) => {
   const user = await User.findOne({ email: email });
   if (!user) throw "Invalid Credentials";
 
-  const comparePassword = bcrypt.compare(password, user.password);
+  const comparePassword = await bcrypt.compare(password, user.password);
   if (!comparePassword) throw "Invalid Credentials!";
 
   const accessToken = generateToken(user._id, res);

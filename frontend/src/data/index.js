@@ -912,83 +912,10 @@ export const supplierStats = [
 ];
 
 // Vendor Dashboard
-export const recentProducts = [
-  {
-    id: 1,
-    name: "Minimalist Smartwatch",
-    sku: "TECH-SW-01",
-    price: "$249.99",
-    stock: 124,
-    low: false,
-  },
-  {
-    id: 2,
-    name: "Noise-Cancelling Headphones",
-    sku: "AUDIO-NC-02",
-    price: "$349.00",
-    stock: 8,
-    low: true,
-  },
-  {
-    id: 3,
-    name: "Mechanical Keyboard Pro",
-    sku: "COMP-KB-88",
-    price: "$129.50",
-    stock: 45,
-    low: false,
-  },
-  {
-    id: 4,
-    name: "Ergonomic Office Chair",
-    sku: "FURN-CH-12",
-    price: "$499.00",
-    stock: 12,
-    low: false,
-  },
-];
-
-export const recentOrders = [
-  {
-    id: "ORD-2023-8901",
-    vendor: "Acme Corp",
-    initials: "AC",
-    color: "bg-indigo-100 text-indigo-600",
-    amount: "$1,250.00",
-    time: "2h ago",
-    highlight: true,
-  },
-  {
-    id: "ORD-2023-8900",
-    vendor: "Global Tech LLC",
-    initials: "GT",
-    color: "bg-green-100 text-green-600",
-    amount: "$345.50",
-    time: "5h ago",
-    highlight: false,
-  },
-  {
-    id: "ORD-2023-8899",
-    vendor: "Stark Industries",
-    initials: "SI",
-    color: "bg-amber-100 text-amber-700",
-    amount: "$8,900.00",
-    time: "1d ago",
-    highlight: false,
-  },
-  {
-    id: "ORD-2023-8898",
-    vendor: "Wayne Design",
-    initials: "WD",
-    color: "bg-purple-100 text-purple-600",
-    amount: "$125.00",
-    time: "1d ago",
-    highlight: false,
-  },
-];
 
 export const quickActions = [
-  { label: "Add Product", icon: Plus, to: "/vendor/products" },
-  { label: "Create Order", icon: ClipboardList, to: "/vendor/orders" },
+  { label: "Add Product", icon: Plus, to: "/vendor/products/add" },
+  { label: "Create Order", icon: ClipboardList, to: "/vendor/create-order" },
   { label: "Add Manager", icon: UserPlus, to: "/vendor/managers" },
 ];
 

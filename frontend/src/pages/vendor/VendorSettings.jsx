@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState } from "react";
 import BusinessInformation from "../../components/vendor/BusinessInformation";
 import ChangePassword from "../../components/vendor/ChangePassword";
 import { vendorSettingsMenu } from "../../data";

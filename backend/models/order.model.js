@@ -10,7 +10,8 @@ const orderItemSchema = new mongoose.Schema(
 
     sku: {
       type: String,
-      required: true,
+      unique: true,
+      trim: true,
     },
 
     productName: {

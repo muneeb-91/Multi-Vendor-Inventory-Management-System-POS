@@ -10,9 +10,13 @@ export const buildUserResponse = async (user) => {
 
     return {
       ...userObject,
-      name: vendor.ownerName,
-      vendorId: vendor._id,
-      status: vendor.status,
+      name: vendor?.ownerName || "",
+      vendorId: vendor?._id || null,
+      ownerName: vendor?.ownerName || "",
+      shopName: vendor?.shopName || "",
+      phone: vendor?.phone || "",
+      businessAddress: vendor?.businessAddress || "",
+      status: vendor?.status || "",
     };
   }
 

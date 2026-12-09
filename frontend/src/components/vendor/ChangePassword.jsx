@@ -1,11 +1,13 @@
 import { useState } from "react";
-import { Save } from "lucide-react";
+import { Save, Loader2 } from "lucide-react";
 import { toast } from "react-toastify";
 import PasswordField from "./PasswordField";
+import { changeVendorPasswordRequest } from "../../features/vendor/vendorAPI.js";
 
 const ChangePassword = () => {
   const [form, setForm] = useState({ current: "", newPass: "", confirm: "" });
   const [show, setShow] = useState({ current: false, newPass: false, confirm: false });
+  const [saving, setSaving] = useState(false);
 
   const handleChange = (e) => setForm((p) => ({ ...p, [e.target.name]: e.target.value }));
   const toggleShow = (k) => setShow((p) => ({ ...p, [k]: !p[k] }));
@@ -19,12 +21,25 @@ const ChangePassword = () => {
     return { label: "Good", color: "bg-blue-400", text: "text-blue-500", w: "w-3/4" };
   })();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.current || !form.newPass || !form.confirm) return toast.error("Please fill all password fields.");
     if (form.newPass.length < 8) return toast.error("New password must be at least 8 characters.");
     if (form.newPass !== form.confirm) return toast.error("Passwords do not match.");
-    toast.info("Change password API is not available yet.");
+    try {
+      setSaving(true);
+      const res = await changeVendorPasswordRequest({
+        currentPassword: form.current,
+        newPassword: form.newPass,
+      });
+      toast.success(res?.message || "Password updated successfully.");
+      setForm({ current: "", newPass: "", confirm: "" });
+    } catch (error) {
+      const msg = error?.response?.data?.error || error?.response?.data?.message || error?.message;
+      toast.error(typeof msg === "string" ? msg : "Failed to update password.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -52,8 +67,8 @@ const ChangePassword = () => {
 
       <hr className="border-gray-100" />
       <div className="flex justify-end">
-        <button type="submit" className="flex items-center gap-2 px-5 py-2 rounded-lg bg-secondary hover:bg-secondary/90 text-white text-sm font-semibold cursor-pointer transition-colors">
-          <Save className="w-4 h-4" /> Update Password
+        <button type="submit" disabled={saving} className="flex items-center gap-2 px-5 py-2 rounded-lg bg-secondary hover:bg-secondary/90 text-white text-sm font-semibold cursor-pointer transition-colors disabled:opacity-60">
+          {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} {saving ? "Updating..." : "Update Password"}
         </button>
       </div>
     </form>

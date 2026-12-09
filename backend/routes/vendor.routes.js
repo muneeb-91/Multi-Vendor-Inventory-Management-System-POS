@@ -2,7 +2,7 @@ import { Router } from "express";
 const router = Router();
 
 // controller imports
-import { registerVendor, getVendorRequests, updateVendorStatus } from "../controllers/vendor.controller.js";
+import { registerVendor, getVendorRequests, updateVendorStatus, getVendorProfile, updateVendorProfile, changeVendorPassword } from "../controllers/vendor.controller.js";
 
 // validation imports
 import { vendorRegisterationSchema } from "../validations/vendor.validation.js";
@@ -24,6 +24,28 @@ router.get(
     verifyToken,
     authorizeRoles("admin"),
     getVendorRequests
+);
+
+// vendor's own profile / settings
+router.get(
+  "/me",
+  verifyToken,
+  authorizeRoles("vendor"),
+  getVendorProfile
+);
+
+router.patch(
+  "/me",
+  verifyToken,
+  authorizeRoles("vendor"),
+  updateVendorProfile
+);
+
+router.patch(
+  "/change-password",
+  verifyToken,
+  authorizeRoles("vendor"),
+  changeVendorPassword
 );
 
 router.patch(
