@@ -1,6 +1,6 @@
 ﻿import { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, Info, Warehouse, Truck, DollarSign, Package } from "lucide-react";
+import { ArrowLeft, Info, Warehouse, Truck, Package, Pencil } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import Loader from "../../components/shared/Loader.jsx";
@@ -12,7 +12,9 @@ const ProductDetails = () => {
   const { id } = useParams();
   const dispatch = useDispatch();
   const { currentProduct: p } = useSelector((state) => state.products);
+  const { user } = useSelector((state) => state.auth);
   const base = window.location.pathname.startsWith("/manager") ? "/manager" : "/vendor";
+  const canEdit = user?.role === "vendor";
 
   useEffect(() => {
     const load = async () => {
@@ -47,6 +49,15 @@ const ProductDetails = () => {
             {p.status === "active" ? "Active" : "Inactive"}
           </span>
         </div>
+        {canEdit && (
+          <Link
+            to={`/vendor/products/${p._id}/edit`}
+            className="self-start sm:self-auto inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-secondary hover:bg-secondary/90 text-white text-sm font-semibold transition-colors"
+          >
+            <Pencil className="w-4 h-4" />
+            Edit Product
+          </Link>
+        )}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">

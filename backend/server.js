@@ -14,6 +14,8 @@ import supplierRoutes from './routes/supplier.routes.js';
 import categoryRoutes from './routes/category.routes.js';
 import managerRoutes from './routes/manager.routes.js';
 import orderRoutes from './routes/order.routes.js';
+import purchaseRoutes from './routes/purchase.routes.js';
+import reportRoutes from './routes/report.routes.js';
 
 dotenv.config();
 const port = process.env.PORT || 3000;
@@ -34,6 +36,8 @@ app.use('/api/supplier', supplierRoutes);
 app.use('/api/category', categoryRoutes);
 app.use('/api/manager', managerRoutes);
 app.use('/api/order', orderRoutes);
+app.use('/api/purchase', purchaseRoutes);
+app.use('/api/report', reportRoutes);
 
 app.use(errorHandler);
 

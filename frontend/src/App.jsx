@@ -49,6 +49,10 @@ import ManagerNotifications from "./pages/manager/ManagerNotifications";
 import AddCategory from "./pages/vendor/AddCategory.jsx";
 import AddSupplier from "./pages/vendor/AddSupplier.jsx";
 import AddManager from "./pages/vendor/AddManager.jsx";
+import EditProduct from "./pages/vendor/EditProduct.jsx";
+import Reports from "./pages/vendor/Reports.jsx";
+import Purchases from "./pages/vendor/Purchases.jsx";
+import AddPurchase from "./pages/vendor/AddPurchase.jsx";
 
 // Shared
 import OrdersHistory from "./pages/shared/OrdersHistory.jsx";
@@ -148,10 +152,16 @@ function App() {
           <Route path="products">
             <Route index element={<ManageProducts />} />
             <Route path="add" element={<AddNewProduct />} />
+            <Route path=":id/edit" element={<EditProduct />} />
             <Route path=":id" element={<ProductDetails />} />
           </Route>
           <Route path="orders" element={<OrdersHistory />} />
           <Route path="create-order" element={<CreateOrder />} />
+          <Route path="purchases">
+            <Route index element={<Purchases />} />
+            <Route path="add" element={<AddPurchase />} />
+          </Route>
+          <Route path="reports" element={<Reports />} />
           <Route path="managers">
             <Route index element={<ManageTeam />} />
             <Route path="add" element={<AddManager />} />

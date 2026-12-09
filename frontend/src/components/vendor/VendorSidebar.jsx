@@ -1,19 +1,37 @@
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import {
   Store,
   LifeBuoy,
+  LogOut,
 } from "lucide-react";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { toast } from "react-toastify";
 import { vendorNavItems } from "../../data";
+import { logoutRequest } from "../../features/auth/authAPI";
+import { logout } from "../../features/auth/authSlice.js";
 
 const getInitials = (name = "") => {
-  const parts = name.trim().split(/s+/).filter(Boolean);
+  const parts = name.trim().split(/\s+/).filter(Boolean);
   if (!parts.length) return "U";
   return parts.slice(0, 2).map((p) => p[0].toUpperCase()).join("");
 };
 
 const VendorSidebar = () => {
   const { user } = useSelector((state) => state.auth);
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    try {
+      await logoutRequest();
+      dispatch(logout());
+      toast.success("Logged out successfully.");
+      navigate("/login");
+    } catch (error) {
+      console.log(error);
+      toast.error("Logout failed.");
+    }
+  };
   return (
   <aside className="w-60 sticky overflow-y-auto min-h-screen bg-primary flex flex-col shrink-0">
     {/* Brand */}
@@ -73,13 +91,18 @@ const VendorSidebar = () => {
       <div className="mt-2 space-y-0.5">
           <a
             href="mailto:vendor@gmail.com"
-            className={
-              `flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium w-full text-gray-400`
-            }
+            className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium w-full text-gray-400 hover:bg-white/10 hover:text-white transition-colors"
           >
             <LifeBuoy className="w-4 h-4 shrink-0" />
             Support
           </a>
+          <button
+            onClick={handleLogout}
+            className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium w-full text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-colors cursor-pointer"
+          >
+            <LogOut className="w-4 h-4 shrink-0" />
+            Logout
+          </button>
       </div>
     </div>
   </aside>

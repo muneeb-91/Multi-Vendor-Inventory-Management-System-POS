@@ -555,6 +555,8 @@ export const vendorNavItems = [
   { label: "Suppliers", icon: Truck, to: "/vendor/suppliers" },
   { label: "Products", icon: Package, to: "/vendor/products" },
   { label: "Orders", icon: ShoppingCart, to: "/vendor/orders" },
+  { label: "Purchases", icon: Warehouse, to: "/vendor/purchases" },
+  { label: "Reports", icon: BarChart2, to: "/vendor/reports" },
   { label: "Managers", icon: Users, to: "/vendor/managers" },
   { label: "Settings", icon: Settings, to: "/vendor/settings" },
 ];
@@ -564,6 +566,9 @@ export const VENDOR_NO_SEARCHBAR_ROUTES = [
   "/vendor",
   "/vendor/settings",
   "/vendor/order-receipt",
+  "/vendor/reports",
+  "/vendor/purchases",
+  "/vendor/purchases/add",
 ];
 
 // Create Order

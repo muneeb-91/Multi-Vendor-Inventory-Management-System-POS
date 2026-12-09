@@ -93,6 +93,12 @@ export const getProductById = async (req, res) => {
 export const updateProduct = async (req, res) => {
   const { id } = req.params;
 
+  const product = await Product.findOne({
+    _id: id,
+    vendorId: req.user.vendorId,
+  });
+  if (!product) throw "Product not found.";
+
   const {
     name,
     sku,
@@ -105,36 +111,58 @@ export const updateProduct = async (req, res) => {
     status,
   } = req.body;
 
-  const updateData = {
-    name,
-    sku,
-    categoryId,
-    supplierId,
-    stock,
-    sellingPrice,
-    purchasePrice,
-    purchaseDate,
-    status,
-  };
+  if (sku !== undefined) {
+    const normalizedSku = sku?.trim();
+    if (normalizedSku) {
+      const duplicate = await Product.findOne({
+        _id: { $ne: id },
+        vendorId: req.user.vendorId,
+        sku: normalizedSku.toUpperCase(),
+      });
+      if (duplicate) throw "SKU already exists.";
+      product.sku = normalizedSku.toUpperCase();
+    } else {
+      product.sku = "";
+    }
+  }
 
-  const updatedProduct = await Product.findOneAndUpdate(
-    {
-      _id: id,
+  if (categoryId !== undefined) {
+    const category = await Category.findOne({
+      _id: categoryId,
       vendorId: req.user.vendorId,
-    },
-    updateData,
-    {
-      new: true,
-      runValidators: true,
-    },
-  );
+      status: "active",
+    });
+    if (!category) throw "Category not found or inactive.";
+    product.categoryId = categoryId;
+  }
 
-  if (!updatedProduct) throw "Product not found.";
+  if (supplierId !== undefined) {
+    const supplier = await Supplier.findOne({
+      _id: supplierId,
+      vendorId: req.user.vendorId,
+      status: "active",
+    });
+    if (!supplier) throw "Supplier not found or inactive.";
+    product.supplierId = supplierId;
+  }
+
+  if (name !== undefined) product.name = name;
+  if (stock !== undefined) product.stock = stock;
+  if (sellingPrice !== undefined) product.sellingPrice = sellingPrice;
+  if (purchasePrice !== undefined) product.purchasePrice = purchasePrice;
+  if (purchaseDate !== undefined) product.purchaseDate = purchaseDate;
+  if (status !== undefined) product.status = status;
+
+  await product.save();
+
+  const populated = await Product.findById(product._id)
+    .populate("categoryId", "categoryName")
+    .populate("supplierId", "supplierName phone email address");
 
   res.status(200).json({
     success: true,
     message: "Product updated successfully.",
-    product: updatedProduct,
+    product: populated,
   });
 };
 
