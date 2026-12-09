@@ -119,7 +119,7 @@ const ManageProducts = () => {
                       </button>
                       {openMenu === p._id && (
                         <div className="absolute right-0 mt-1 w-32 bg-white border border-gray-100 rounded-lg shadow-lg z-10 py-1">
-                          <Link to={`/vendor/products/${p._id}`} className="block px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors">View</Link>
+                          <Link to={`/vendor/products/${p._id}`} className="block px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors text-left">View</Link>
                           <button onClick={() => handleDelete(p._id)} className="w-full text-left px-3 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors">Delete</button>
                         </div>
                       )}

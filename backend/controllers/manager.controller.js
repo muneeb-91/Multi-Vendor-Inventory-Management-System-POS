@@ -9,7 +9,14 @@ export const addManager = async (req, res) => {
   session.startTransaction();
 
   try {
-    const { name, phone, email, password, confirm_password } = req.body;
+    const {
+      name,
+      phone,
+      email,
+      password,
+      confirm_password,
+      status = "active",
+    } = req.body;
     const existingUser = await User.findOne({ email });
 
     if (existingUser) throw "Email already exists.";
@@ -35,6 +42,7 @@ export const addManager = async (req, res) => {
           vendorId: req.user.vendorId,
           name,
           phone,
+          status,
         },
       ],
       { session },
@@ -42,10 +50,15 @@ export const addManager = async (req, res) => {
 
     await session.commitTransaction();
 
+    const populatedManager = await Manager.findById(manager._id).populate(
+      "userId",
+      "email",
+    );
+
     res.status(201).json({
       success: true,
       message: "Manager added successfully.",
-      manager,
+      manager: populatedManager,
     });
   } catch (error) {
     await session.abortTransaction();
@@ -103,7 +116,7 @@ export const updateManager = async (req, res) => {
       },
     );
 
-    const updatedManager = await Manager.findByIdAndUpdate(
+    await Manager.findByIdAndUpdate(
       id,
       {
         name,
@@ -117,6 +130,11 @@ export const updateManager = async (req, res) => {
     );
 
     await session.commitTransaction();
+
+    const updatedManager = await Manager.findById(id).populate(
+      "userId",
+      "email",
+    );
 
     res.status(200).json({
       success: true,
@@ -150,4 +168,35 @@ export const toggleManagerStatus = async (req, res) => {
     message: `Manager ${manager.status} successfully.`,
     manager,
   });
+};
+
+export const deleteManager = async (req, res) => {
+  const { id } = req.params;
+
+  const session = await mongoose.startSession();
+  session.startTransaction();
+
+  try {
+    const manager = await Manager.findOne({
+      _id: id,
+      vendorId: req.user.vendorId,
+    }).session(session);
+
+    if (!manager) throw "Manager not found.";
+
+    await Manager.deleteOne({ _id: manager._id }, { session });
+    await User.deleteOne({ _id: manager.userId }, { session });
+
+    await session.commitTransaction();
+
+    res.status(200).json({
+      success: true,
+      message: "Manager removed successfully.",
+    });
+  } catch (error) {
+    await session.abortTransaction();
+    throw error;
+  } finally {
+    session.endSession();
+  }
 };

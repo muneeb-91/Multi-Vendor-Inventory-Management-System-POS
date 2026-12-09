@@ -6,6 +6,7 @@ import {
   getManagers,
   toggleManagerStatus,
   updateManager,
+  deleteManager,
 } from "../controllers/manager.controller.js";
 
 // validation imports
@@ -49,6 +50,13 @@ router.patch(
   verifyToken,
   authorizeRoles("vendor"),
   toggleManagerStatus,
+);
+
+router.delete(
+  "/managers/:id",
+  verifyToken,
+  authorizeRoles("vendor"),
+  deleteManager,
 );
 
 export default router;

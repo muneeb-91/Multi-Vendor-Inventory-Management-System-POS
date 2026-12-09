@@ -1,8 +1,8 @@
 import { joi } from "../config/joi.js";
 
 const managerSchema = {
-  name: joi.string().trim(),
-  phone: joi.string().trim(),
+  name: joi.string().trim().max(50),
+  phone: joi.string().trim().max(15),
   email: joi.string().email().trim(),
 };
 
@@ -10,8 +10,9 @@ export const addManagerSchema = joi.object({
   name: managerSchema.name.required(),
   phone: managerSchema.phone.required(),
   email: managerSchema.email.required(),
-  password: joi.string().min(6).required(),
-  confirm_password: joi.string().required(),
+  password: joi.string().min(8).max(64).required(),
+  confirm_password: joi.string().valid(joi.ref("password")).required(),
+  status: joi.string().valid("active", "suspended").default("active"),
 });
 
 export const updateManagerSchema = joi.object({

@@ -48,6 +48,7 @@ import ManagerManageProducts from "./pages/manager/ManagerManageProducts";
 import ManagerNotifications from "./pages/manager/ManagerNotifications";
 import AddCategory from "./pages/vendor/AddCategory.jsx";
 import AddSupplier from "./pages/vendor/AddSupplier.jsx";
+import AddManager from "./pages/vendor/AddManager.jsx";
 
 // Shared
 import OrdersHistory from "./pages/shared/OrdersHistory.jsx";
@@ -151,7 +152,10 @@ function App() {
           </Route>
           <Route path="orders" element={<OrdersHistory />} />
           <Route path="create-order" element={<CreateOrder />} />
-          <Route path="managers" element={<ManageTeam />} />
+          <Route path="managers">
+            <Route index element={<ManageTeam />} />
+            <Route path="add" element={<AddManager />} />
+          </Route>
           <Route path="settings" element={<VendorSettings />} />
           <Route path="order-receipt" element={<OrderReceipt />} />
         </Route>

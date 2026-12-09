@@ -688,47 +688,12 @@ export const stockDot = (level) => {
   return "bg-amber-400";
 };
 
-export const stockText = (level, count) => {
+export const stockText = (level) => {
   if (level === "low") return `text-red-600 font-semibold`;
   return "text-gray-700";
 };
 
 // Manage Teams
-export const managersData = [
-  {
-    id: 1,
-    name: "Sarah Chen",
-    email: "schen@globaltech.io",
-    status: "Active",
-    initials: "SC",
-    color: "bg-indigo-100 text-indigo-600",
-  },
-  {
-    id: 2,
-    name: "Marcus Johnson",
-    email: "mjohnson@apexlogistics.com",
-    status: "Suspended",
-    initials: "MJ",
-    color: "bg-green-100 text-green-700",
-  },
-  {
-    id: 3,
-    name: "Elena Rodriguez",
-    email: "elena.r@nexussupply.net",
-    status: "Active",
-    initials: "ER",
-    color: "bg-amber-100 text-amber-700",
-  },
-  {
-    id: 4,
-    name: "David Kim",
-    email: "d.kim@techcorp.io",
-    status: "Suspended",
-    initials: "DK",
-    color: "bg-purple-100 text-purple-600",
-  },
-];
-
 export const managerStatuses = ["All Status", "Active", "Suspended"];
 
 export const managerStatusStyle = (s) => {
@@ -916,7 +881,7 @@ export const supplierStats = [
 export const quickActions = [
   { label: "Add Product", icon: Plus, to: "/vendor/products/add" },
   { label: "Create Order", icon: ClipboardList, to: "/vendor/create-order" },
-  { label: "Add Manager", icon: UserPlus, to: "/vendor/managers" },
+  { label: "Add Manager", icon: UserPlus, to: "/vendor/managers/add" },
 ];
 
 export const vendorDashboardCards = [

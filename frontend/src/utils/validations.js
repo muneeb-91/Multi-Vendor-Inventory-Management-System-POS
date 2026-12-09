@@ -83,6 +83,55 @@ export const validateEditSupplier = (formData) => {
   return e;
 };
 
+export const validateManager = (formData) => {
+  const e = {};
+  const name = (formData.name || "").trim();
+  const phone = (formData.phone || "").trim();
+  const email = (formData.email || "").trim();
+  const password = formData.password || "";
+  const confirmPassword = formData.confirm_password || "";
+
+  if (!name) e.name = "Manager name is required.";
+  else if (name.length < 2) e.name = "Must be at least 2 characters.";
+  else if (name.length > 50) e.name = "Must be 50 characters or less.";
+
+  if (!phone) e.phone = "Phone number is required.";
+  else if (phone.length < 11) e.phone = "Must be at least 11 digits.";
+  else if (phone.length > 15) e.phone = "Must be 15 digits or less.";
+
+  if (!email) e.email = "Email is required.";
+  else if (!/^\S+@\S+\.\S+$/.test(email)) e.email = "Enter a valid email address.";
+
+  if (!password) e.password = "Password is required.";
+  else if (password.length < 8) e.password = "Must be at least 8 characters.";
+  else if (password.length > 64) e.password = "Must be 64 characters or less.";
+
+  if (!confirmPassword) e.confirm_password = "Please confirm the password.";
+  else if (confirmPassword !== password) e.confirm_password = "Passwords do not match.";
+
+  return e;
+};
+
+export const validateEditManager = (formData) => {
+  const e = {};
+  const name = (formData.name || "").trim();
+  const phone = (formData.phone || "").trim();
+  const email = (formData.email || "").trim();
+
+  if (!name) e.name = "Manager name is required.";
+  else if (name.length < 2) e.name = "Must be at least 2 characters.";
+  else if (name.length > 50) e.name = "Must be 50 characters or less.";
+
+  if (!phone) e.phone = "Phone number is required.";
+  else if (phone.length < 11) e.phone = "Must be at least 11 digits.";
+  else if (phone.length > 15) e.phone = "Must be 15 digits or less.";
+
+  if (!email) e.email = "Email is required.";
+  else if (!/^\S+@\S+\.\S+$/.test(email)) e.email = "Enter a valid email address.";
+
+  return e;
+};
+
 export const validateProduct = (formData) => {
   const errors = {};
   if (!formData.name?.trim()) errors.name = "Product name is required.";
