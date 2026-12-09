@@ -29,7 +29,6 @@ import {
 } from "../../features/supplier/supplierAPI";
 
 import Pagination from "../../components/shared/Pagination";
-import Loader from "../../components/shared/Loader";
 
 const Suppliers = () => {
   const { globalSearch = "" } = useOutletContext() || {};
@@ -39,7 +38,7 @@ const Suppliers = () => {
   const [openMenu, setOpenMenu] = useState(null);
   const [editingSupplier, setEditingSupplier] = useState(null);
 
-  const { suppliers, pagination, fetchSuppliersLoading } = useSelector(
+  const { suppliers, pagination } = useSelector(
     (state) => state.suppliers,
   );
 
@@ -91,7 +90,10 @@ const Suppliers = () => {
     }
   };
 
-  useEffect(() => { setCurrentPage(1); }, [globalSearch, status]);
+  useEffect(() => {
+    const id = setTimeout(() => setCurrentPage(1), 0);
+    return () => clearTimeout(id);
+  }, [globalSearch, status]);
 
   useEffect(() => {
     const getSuppliers = async () => {
@@ -223,14 +225,14 @@ const Suppliers = () => {
                           <div
                             className={`w-9 h-9 rounded-lg flex items-center justify-center text-sm font-bold shrink-0 bg-secondary/80 text-tertiary `}
                           >
-                            {supplier?.supplierName.charAt(0).toUpperCase()}
+                            {(supplier?.companyName || "?").charAt(0).toUpperCase()}
                           </div>
                           <div>
                             <p className="font-semibold text-primary leading-tight">
-                              {supplier?.supplierName}
+                              {supplier?.companyName}
                             </p>
                             <p className="text-xs text-gray-400 mt-0.5 hidden sm:block">
-                              {supplier?.email}
+                              {supplier?.companyEmail || "-"}
                             </p>
                           </div>
                         </div>
@@ -238,7 +240,9 @@ const Suppliers = () => {
 
                       {/* Contact */}
                       <td className="px-5 py-4 hidden md:table-cell">
-                        {/* <p className="text-xs text-gray-600">{supplier?.email}</p> */}
+                        <p className="text-xs text-gray-600">
+                          {supplier?.contactPerson || "-"}
+                        </p>
                         <p className="text-xs text-gray-400 mt-0.5">
                           {supplier?.phone}
                         </p>

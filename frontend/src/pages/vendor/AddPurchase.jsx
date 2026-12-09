@@ -118,7 +118,7 @@ const AddPurchase = () => {
             <select value={form.supplierId} onChange={(e) => setField("supplierId", e.target.value)} className={`${inputClass} cursor-pointer`}>
               <option value="">Select supplier</option>
               {suppliers.map((s) => (
-                <option key={s._id} value={s._id}>{s.supplierName}</option>
+                <option key={s._id} value={s._id}>{s.companyName}</option>
               ))}
             </select>
           </div>
@@ -196,3 +196,4 @@ const AddPurchase = () => {
 };
 
 export default AddPurchase;
+

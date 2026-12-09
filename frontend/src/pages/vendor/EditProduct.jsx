@@ -5,7 +5,6 @@ import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import { validateProduct } from "../../utils/validations";
 import { getAllCategoriesRequest } from "../../features/category/categoryAPI";
-import { getAllSuppliersRequest } from "../../features/supplier/supplierAPI";
 import { getProductByIdRequest, updateProductRequest } from "../../features/product/productAPI";
 import {
   updateProductStart,
@@ -23,12 +22,10 @@ const EditProduct = () => {
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(true);
   const [categories, setCategories] = useState([]);
-  const [suppliers, setSuppliers] = useState([]);
   const [formData, setFormData] = useState({
     name: "",
     sku: "",
     categoryId: "",
-    supplierId: "",
     stock: "",
     sellingPrice: "",
     purchasePrice: "",
@@ -40,20 +37,17 @@ const EditProduct = () => {
     const load = async () => {
       try {
         setLoading(true);
-        const [catRes, supRes, prodRes] = await Promise.all([
+        const [catRes, prodRes] = await Promise.all([
           getAllCategoriesRequest({ page: 1, limit: 100, search: "", status: "active" }),
-          getAllSuppliersRequest({ page: 1, limit: 100, search: "", status: "active" }),
           getProductByIdRequest(id),
         ]);
         setCategories(catRes.categories || []);
-        setSuppliers(supRes.suppliers || []);
         const p = prodRes.product;
         dispatch(fetchProductByIdSuccess(p));
         setFormData({
           name: p?.name || "",
           sku: p?.sku || "",
           categoryId: p?.categoryId?._id || p?.categoryId || "",
-          supplierId: p?.supplierId?._id || p?.supplierId || "",
           stock: p?.stock ?? "",
           sellingPrice: p?.sellingPrice ?? "",
           purchasePrice: p?.purchasePrice ?? "",
@@ -92,7 +86,6 @@ const EditProduct = () => {
         name: formData.name.trim(),
         sku: formData.sku.trim().toUpperCase(),
         categoryId: formData.categoryId,
-        supplierId: formData.supplierId,
         stock: Number(formData.stock),
         sellingPrice: Number(formData.sellingPrice),
         purchasePrice: Number(formData.purchasePrice),
@@ -164,16 +157,6 @@ const EditProduct = () => {
                   ))}
                 </select>
                 {errors.categoryId && <p className="text-xs text-red-500 mt-1">{errors.categoryId}</p>}
-              </div>
-              <div>
-                <label className={labelClass}>Supplier <span className="text-red-400">*</span></label>
-                <select name="supplierId" value={formData.supplierId} onChange={handleChange} className={`${inputClass("supplierId")} text-gray-600 cursor-pointer`}>
-                  <option value="">Select supplier</option>
-                  {suppliers.map((s) => (
-                    <option key={s._id} value={s._id}>{s.supplierName}</option>
-                  ))}
-                </select>
-                {errors.supplierId && <p className="text-xs text-red-500 mt-1">{errors.supplierId}</p>}
               </div>
             </div>
 

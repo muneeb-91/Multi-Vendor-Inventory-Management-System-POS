@@ -53,6 +53,7 @@ import EditProduct from "./pages/vendor/EditProduct.jsx";
 import Reports from "./pages/vendor/Reports.jsx";
 import Purchases from "./pages/vendor/Purchases.jsx";
 import AddPurchase from "./pages/vendor/AddPurchase.jsx";
+import Expenses from "./pages/vendor/Expenses.jsx";
 
 // Shared
 import OrdersHistory from "./pages/shared/OrdersHistory.jsx";
@@ -162,6 +163,7 @@ function App() {
             <Route path="add" element={<AddPurchase />} />
           </Route>
           <Route path="reports" element={<Reports />} />
+          <Route path="expenses" element={<Expenses />} />
           <Route path="managers">
             <Route index element={<ManageTeam />} />
             <Route path="add" element={<AddManager />} />

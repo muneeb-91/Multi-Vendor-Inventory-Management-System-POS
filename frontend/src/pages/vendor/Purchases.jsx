@@ -96,7 +96,7 @@ const Purchases = () => {
               {!loading && purchases.map((p) => (
                 <tr key={p._id} className="border-b border-gray-50 hover:bg-gray-50 transition-colors">
                   <td className="px-5 py-4 text-gray-700">{p.purchaseDate ? formatDate(p.purchaseDate) : "-"}</td>
-                  <td className="px-5 py-4 font-medium text-primary">{p.supplierName || p.supplierId?.supplierName || "-"}</td>
+                  <td className="px-5 py-4 font-medium text-primary">{p.supplierName || p.supplierId?.companyName || "-"}</td>
                   <td className="px-5 py-4 text-gray-600 hidden md:table-cell">
                     {p.items?.map((it) => `${it.productName} x${it.quantity}`).join(", ")}
                   </td>
@@ -124,3 +124,4 @@ const Purchases = () => {
 };
 
 export default Purchases;
+

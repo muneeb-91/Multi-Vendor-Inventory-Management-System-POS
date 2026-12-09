@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { X, Building2, Phone, Mail, MapPin, Save } from "lucide-react";
+import { useState } from "react";
+import { X, Building2, Phone, Mail, MapPin, User, Save } from "lucide-react";
 import { validateEditSupplier } from "../utils/validations";
 import { useDispatch } from "react-redux";
 import { toast } from "react-toastify";
@@ -12,36 +12,61 @@ import {
 
 import { updateSupplierRequest } from "../features/supplier/supplierAPI.js";
 
+const buildInitial = (supplier) => ({
+  companyName: supplier?.companyName?.trim() || "",
+  companyEmail: supplier?.companyEmail?.trim() || "",
+  contactPerson: supplier?.contactPerson?.trim() || "",
+  phone: supplier?.phone?.trim() || "",
+  address: supplier?.address?.trim() || "",
+});
+
+const inputClass = (hasError) =>
+  `w-full pl-9 pr-3 py-2.5 border rounded-lg text-sm text-primary placeholder-gray-400 outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/20 transition-all ${
+    hasError ? "border-red-300 bg-red-50" : "border-gray-200"
+  }`;
+
+const Field = ({ label, name, type = "text", placeholder, icon: Icon, required, maxLength, showCounter, value, onChange, error }) => (
+  <div>
+    <label className="block text-sm font-medium text-primary mb-1.5">
+      {label} {required && <span className="text-red-400">*</span>}
+    </label>
+    <div className="relative">
+      <Icon className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
+      <input
+        name={name}
+        type={type}
+        value={value}
+        onChange={onChange}
+        placeholder={placeholder}
+        maxLength={maxLength}
+        className={inputClass(error)}
+      />
+    </div>
+    <div className="flex items-center justify-between mt-1">
+      {error ? <p className="text-xs text-red-500">{error}</p> : <span />}
+      {showCounter && maxLength && (
+        <p className={`text-xs ml-auto ${
+          value.length > maxLength - 3 ? "text-red-400" : "text-gray-400"
+        }`}>
+          {value.length}/{maxLength}
+        </p>
+      )}
+    </div>
+  </div>
+);
+
 // Props:
-// supplier  — the supplier object being edited { _id, supplierName, phone, email, address }
+// supplier  — the supplier object being edited
 // onClose   — function to close the modal
 
 const EditSupplierModal = ({ supplier, onClose }) => {
-  const [formData, setFormData] = useState({
-    supplierName: "",
-    phone:        "",
-    email:        "",
-    address:      "",
-  });
-  const [errors, setErrors]   = useState({});
-  const dispatch              = useDispatch();
-
-  // Pre-fill fields when modal opens
-  useEffect(() => {
-    if (supplier) {
-      setFormData({
-        supplierName: supplier.supplierName?.trim() || "",
-        phone:        supplier.phone?.trim()        || "",
-        email:        supplier.email?.trim()        || "",
-        address:      supplier.address?.trim()      || "",
-      });
-    }
-  }, [supplier]);
+  const [formData, setFormData] = useState(() => buildInitial(supplier));
+  const [errors, setErrors] = useState({});
+  const dispatch = useDispatch();
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
-    // Clear error for this field as user types
     if (errors[name]) setErrors((prev) => ({ ...prev, [name]: "" }));
   };
 
@@ -55,7 +80,14 @@ const EditSupplierModal = ({ supplier, onClose }) => {
     setErrors({});
     try {
       dispatch(updateSupplierStart());
-      const res = await updateSupplierRequest(supplier._id, formData);
+      const payload = {
+        companyName: formData.companyName.trim(),
+        companyEmail: formData.companyEmail.trim(),
+        contactPerson: formData.contactPerson.trim(),
+        phone: formData.phone.trim(),
+        address: formData.address.trim(),
+      };
+      const res = await updateSupplierRequest(supplier._id, payload);
       dispatch(updateSupplierSuccess(res.supplier));
       toast.success("Supplier updated successfully");
       onClose();
@@ -64,45 +96,6 @@ const EditSupplierModal = ({ supplier, onClose }) => {
       toast.error(error.response?.data?.error || "Something went wrong.");
     }
   };
-
-  const inputClass = (field) =>
-    `w-full pl-9 pr-3 py-2.5 border rounded-lg text-sm text-primary placeholder-gray-400 outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/20 transition-all ${
-      errors[field] ? "border-red-300 bg-red-50" : "border-gray-200"
-    }`;
-
-  // Reusable field row
-  const Field = ({ label, name, type = "text", placeholder, icon: Icon, required, maxLength, showCounter }) => (
-    <div>
-      <label className="block text-sm font-medium text-primary mb-1.5">
-        {label} {required && <span className="text-red-400">*</span>}
-      </label>
-      <div className="relative">
-        <Icon className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
-        <input
-          name={name}
-          type={type}
-          value={formData[name]}
-          onChange={handleChange}
-          placeholder={placeholder}
-          maxLength={maxLength}
-          className={inputClass(name)}
-        />
-      </div>
-      <div className="flex items-center justify-between mt-1">
-        {errors[name]
-          ? <p className="text-xs text-red-500">{errors[name]}</p>
-          : <span />
-        }
-        {showCounter && maxLength && (
-          <p className={`text-xs ml-auto ${
-            formData[name].length > maxLength - 3 ? "text-red-400" : "text-gray-400"
-          }`}>
-            {formData[name].length}/{maxLength}
-          </p>
-        )}
-      </div>
-    </div>
-  );
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
@@ -114,7 +107,7 @@ const EditSupplierModal = ({ supplier, onClose }) => {
       />
 
       {/* Modal */}
-      <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md z-10">
+      <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md z-10 max-h-[90vh] overflow-y-auto">
 
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-5 border-b border-gray-100">
@@ -133,19 +126,33 @@ const EditSupplierModal = ({ supplier, onClose }) => {
         {/* Body */}
         <div className="px-6 py-5 space-y-4">
 
-          {/* Supplier Name */}
+          {/* Company Name */}
           <Field
-            label="Supplier Name"
-            name="supplierName"
+            label="Company Name"
+            name="companyName"
             placeholder="e.g. TechCorp Manufacturing Inc."
             icon={Building2}
             required
-            maxLength={30}
+            maxLength={60}
             showCounter
+            value={formData.companyName}
+            onChange={handleChange}
+            error={errors.companyName}
           />
 
-          {/* Phone + Email */}
+          {/* Contact Person + Phone */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Field
+              label="Contact Person"
+              name="contactPerson"
+              placeholder="e.g. John Smith"
+              icon={User}
+              required
+              maxLength={50}
+              value={formData.contactPerson}
+              onChange={handleChange}
+              error={errors.contactPerson}
+            />
             <Field
               label="Phone Number"
               name="phone"
@@ -154,15 +161,23 @@ const EditSupplierModal = ({ supplier, onClose }) => {
               required
               maxLength={15}
               showCounter
-            />
-            <Field
-              label="Email Address"
-              name="email"
-              type="email"
-              placeholder="contact@supplier.com"
-              icon={Mail}
+              value={formData.phone}
+              onChange={handleChange}
+              error={errors.phone}
             />
           </div>
+
+          {/* Company Email */}
+          <Field
+            label="Company Email"
+            name="companyEmail"
+            type="email"
+            placeholder="contact@supplier.com"
+            icon={Mail}
+            value={formData.companyEmail}
+            onChange={handleChange}
+            error={errors.companyEmail}
+          />
 
           {/* Address — textarea, different from Field */}
           <div>
@@ -176,7 +191,7 @@ const EditSupplierModal = ({ supplier, onClose }) => {
                 value={formData.address}
                 onChange={handleChange}
                 placeholder="Street address, city, state..."
-                maxLength={20}
+                maxLength={100}
                 rows={3}
                 className={`w-full pl-9 pr-3 py-2.5 border rounded-lg text-sm text-primary placeholder-gray-400 outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/20 transition-all resize-none ${
                   errors.address ? "border-red-300 bg-red-50" : "border-gray-200"
@@ -189,9 +204,9 @@ const EditSupplierModal = ({ supplier, onClose }) => {
                 : <span />
               }
               <p className={`text-xs ml-auto ${
-                formData.address.length > 17 ? "text-red-400" : "text-gray-400"
+                formData.address.length > 97 ? "text-red-400" : "text-gray-400"
               }`}>
-                {formData.address.length}/20
+                {formData.address.length}/100
               </p>
             </div>
           </div>

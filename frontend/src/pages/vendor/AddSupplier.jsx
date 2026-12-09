@@ -5,6 +5,7 @@ import {
   Mail,
   Phone,
   MapPin,
+  User,
   ToggleLeft,
   ToggleRight,
   Save,
@@ -21,85 +22,73 @@ import { Link } from "react-router-dom";
 import SupplierInputField from "../../components/vendor/SupplierInputField";
 import { validateSupplier } from "../../utils/validations";
 
-const AddSupplier = () => {
-const dispatch = useDispatch();
-const { addSupplierLoading } = useSelector(
-  (state) => state.suppliers
-);
-const [errors, setErrors] = useState({});
-const [formData, setFormData] = useState({
-  supplierName: "",
+const emptyForm = {
+  companyName: "",
+  companyEmail: "",
+  contactPerson: "",
   phone: "",
-  email: "",
   address: "",
   status: "active",
-});
-console.log("formData:", formData);
+};
 
-const handleChange = (e) => {
-  const { name, value } = e.target;
+const AddSupplier = () => {
+  const dispatch = useDispatch();
+  const { addSupplierLoading } = useSelector((state) => state.suppliers);
+  const [errors, setErrors] = useState({});
+  const [formData, setFormData] = useState(emptyForm);
 
-  setFormData((prev) => ({
-    ...prev,
-    [name]: value,
-  }));
+  const handleChange = (e) => {
+    const { name, value } = e.target;
 
-  // Clear field error while typing
-  if (errors[name]) {
-    setErrors((prev) => ({
+    setFormData((prev) => ({
       ...prev,
-      [name]: "",
+      [name]: value,
     }));
-  }
-};
 
-const toggleStatus = () => {
-  setFormData((prev) => ({
-    ...prev,
-    status:
-      prev.status === "active"
-        ? "inactive"
-        : "active",
-  }));
-};
+    // Clear field error while typing
+    if (errors[name]) {
+      setErrors((prev) => ({
+        ...prev,
+        [name]: "",
+      }));
+    }
+  };
 
-const handleSubmit = async (e) => {
-  e.preventDefault();
-  const validationErrors = validateSupplier(formData);
-  if (Object.keys(validationErrors).length) {
-    setErrors(validationErrors);
-    return;
-  }
-  setErrors({});
+  const toggleStatus = () => {
+    setFormData((prev) => ({
+      ...prev,
+      status: prev.status === "active" ? "inactive" : "active",
+    }));
+  };
 
-  try {
-    dispatch(addSupplierStart());
-    const res = await addSupplierRequest(formData);
-    dispatch(addSupplierSuccess(res.supplier));
-    toast.success(
-      res.message || "Supplier added successfully."
-    );
-    // Reset form
-    setFormData({
-      supplierName: "",
-      phone: "",
-      email: "",
-      address: "",
-      status: "active",
-    });
-  } catch (error) {
-    dispatch(addSupplierFailure());
-    toast.error(
-      error.response?.data?.error ||
-        "Something went wrong."
-    );
-  }
-};
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const validationErrors = validateSupplier(formData);
+    if (Object.keys(validationErrors).length) {
+      setErrors(validationErrors);
+      return;
+    }
+    setErrors({});
 
-  const inputClass = (field) =>
-    `w-full pl-9 pr-3 py-2.5 border rounded-lg text-sm text-primary placeholder-gray-400 outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/20 transition-all ${
-      errors[field] ? "border-red-300 bg-red-50" : "border-gray-200"
-    }`;
+    try {
+      dispatch(addSupplierStart());
+      const payload = {
+        companyName: formData.companyName.trim(),
+        companyEmail: formData.companyEmail.trim(),
+        contactPerson: formData.contactPerson.trim(),
+        phone: formData.phone.trim(),
+        address: formData.address.trim(),
+        status: formData.status,
+      };
+      const res = await addSupplierRequest(payload);
+      dispatch(addSupplierSuccess(res.supplier));
+      toast.success(res.message || "Supplier added successfully.");
+      setFormData(emptyForm);
+    } catch (error) {
+      dispatch(addSupplierFailure());
+      toast.error(error.response?.data?.error || "Something went wrong.");
+    }
+  };
 
   const labelClass = "block text-sm font-medium text-primary mb-1.5";
 
@@ -133,21 +122,32 @@ const handleSubmit = async (e) => {
           </div>
 
           <div className="space-y-4">
-            {/* Supplier Name — full width, required */}
+            {/* Company Name — full width, required */}
             <SupplierInputField
-              label="Supplier Name"
-              name="supplierName"
+              label="Company Name"
+              name="companyName"
               placeholder="e.g. TechCorp Manufacturing Inc."
               icon={Building2}
               required
-              value={formData.supplierName}
+              value={formData.companyName}
               onChange={handleChange}
-              error={errors.supplierName}
-              maxLength={30}
+              error={errors.companyName}
+              maxLength={60}
             />
 
-            {/* Phone + Email */}
+            {/* Contact Person + Phone */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <SupplierInputField
+                label="Contact Person"
+                name="contactPerson"
+                placeholder="e.g. John Smith"
+                icon={User}
+                required
+                value={formData.contactPerson}
+                onChange={handleChange}
+                error={errors.contactPerson}
+                maxLength={50}
+              />
               <SupplierInputField
                 label="Phone Number"
                 name="phone"
@@ -159,19 +159,21 @@ const handleSubmit = async (e) => {
                 error={errors.phone}
                 maxLength={15}
               />
-              <SupplierInputField
-                label="Email Address"
-                name="email"
-                type="email"
-                placeholder="contact@supplier.com"
-                icon={Mail}
-                value={formData.email}
-                onChange={handleChange}
-                error={errors.email}
-              />
             </div>
 
-            {/* Address — full width, optional */}
+            {/* Company Email — optional */}
+            <SupplierInputField
+              label="Company Email"
+              name="companyEmail"
+              type="email"
+              placeholder="contact@supplier.com"
+              icon={Mail}
+              value={formData.companyEmail}
+              onChange={handleChange}
+              error={errors.companyEmail}
+            />
+
+            {/* Address — full width, required */}
             <div>
               <label className={labelClass}>
                 Address <span className="text-red-400">*</span>
@@ -184,8 +186,8 @@ const handleSubmit = async (e) => {
                   name="address"
                   value={formData.address}
                   onChange={handleChange}
-                  maxLength={20}
-                  placeholder="city, state"
+                  maxLength={100}
+                  placeholder="Street address, city, state..."
                   rows={3}
                   className={`w-full pl-9 pr-3 py-2.5 border rounded-lg text-sm text-primary placeholder-gray-400 outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/20 transition-all resize-none ${
                     errors.address
@@ -203,12 +205,12 @@ const handleSubmit = async (e) => {
 
                 <p
                   className={`text-xs ml-auto ${
-                    formData.address.length > 17
+                    formData.address.length > 97
                       ? "text-red-400"
                       : "text-gray-400"
                   }`}
                 >
-                  {formData.address.length}/20
+                  {formData.address.length}/100
                 </p>
               </div>
             </div>

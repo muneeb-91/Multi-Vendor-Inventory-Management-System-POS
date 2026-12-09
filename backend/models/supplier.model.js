@@ -8,12 +8,26 @@ const supplierSchema = new mongoose.Schema(
       required: true,
     },
 
-    supplierName: {
+    companyName: {
       type: String,
       required: true,
       trim: true,
       minLength: 2,
-      maxLength: 30,
+      maxLength: 60,
+    },
+
+    companyEmail: {
+      type: String,
+      trim: true,
+      lowercase: true,
+    },
+
+    contactPerson: {
+      type: String,
+      required: true,
+      trim: true,
+      minLength: 2,
+      maxLength: 50,
     },
 
     phone: {
@@ -24,17 +38,11 @@ const supplierSchema = new mongoose.Schema(
       maxLength: 15,
     },
 
-    email: {
-      type: String,
-      trim: true,
-      lowercase: true,
-    },
-
     address: {
       type: String,
       trim: true,
       required: true,
-      maxLength: 20
+      maxLength: 100,
     },
 
     status: {

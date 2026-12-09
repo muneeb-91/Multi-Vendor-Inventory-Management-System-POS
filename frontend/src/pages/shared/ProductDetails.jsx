@@ -1,4 +1,4 @@
-﻿import { useEffect } from "react";
+import { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, Info, Warehouse, Truck, Package, Pencil } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
@@ -110,9 +110,9 @@ const ProductDetails = () => {
               <h2 className="font-semibold text-primary">Supplier Info</h2>
             </div>
             <div className="p-5 space-y-3">
-              <div><p className="text-xs text-gray-400 mb-0.5">Supplier</p><p className="text-sm font-semibold text-primary">{p.supplierId?.supplierName || "-"}</p></div>
+              <div><p className="text-xs text-gray-400 mb-0.5">Supplier</p><p className="text-sm font-semibold text-primary">{p.supplierId?.companyName || "-"}</p></div>
               <div><p className="text-xs text-gray-400 mb-0.5">Phone</p><p className="text-sm text-primary">{p.supplierId?.phone || "-"}</p></div>
-              <div><p className="text-xs text-gray-400 mb-0.5">Email</p><p className="text-sm text-primary break-all">{p.supplierId?.email || "-"}</p></div>
+              <div><p className="text-xs text-gray-400 mb-0.5">Email</p><p className="text-sm text-primary break-all">{p.supplierId?.companyEmail || "-"}</p></div>
               <div><p className="text-xs text-gray-400 mb-0.5">Address</p><p className="text-sm text-primary">{p.supplierId?.address || "-"}</p></div>
             </div>
           </div>
@@ -131,3 +131,4 @@ const ProductDetails = () => {
 };
 
 export default ProductDetails;
+

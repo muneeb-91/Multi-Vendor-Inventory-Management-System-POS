@@ -72,7 +72,7 @@ export const createPurchase = async (req, res) => {
         {
           vendorId: req.user.vendorId,
           supplierId: supplier._id,
-          supplierName: supplier.supplierName,
+          supplierName: supplier.companyName,
           items: purchaseItems,
           totalAmount,
           notes,
@@ -118,7 +118,7 @@ export const getPurchases = async (req, res) => {
   }
 
   const purchases = await Purchase.find(filter)
-    .populate("supplierId", "supplierName")
+    .populate("supplierId", "companyName")
     .sort({ purchaseDate: -1, createdAt: -1 });
 
   const totalSpent = purchases.reduce((sum, p) => sum + (p.totalAmount || 0), 0);
@@ -132,3 +132,4 @@ export const getPurchases = async (req, res) => {
     },
   });
 };
+

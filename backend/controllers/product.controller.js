@@ -1,13 +1,11 @@
 import Product from "../models/product.model.js";
 import Category from "../models/category.model.js";
-import Supplier from "../models/supplier.model.js";
 
 export const addProduct = async (req, res) => {
   const {
     name,
     sku,
     categoryId,
-    supplierId,
     stock,
     sellingPrice,
     purchasePrice,
@@ -24,28 +22,19 @@ export const addProduct = async (req, res) => {
     if (existingProduct) throw "SKU already exists.";
   }
 
-  // making sure category and supplier exist and active
-  const [category, supplier] = await Promise.all([
-    Category.findOne({
-      _id: categoryId,
-      vendorId: req.user.vendorId,
-      status: "active",
-    }),
-    Supplier.findOne({
-      _id: supplierId,
-      vendorId: req.user.vendorId,
-      status: "active",
-    }),
-  ]);
+  // making sure category exists and is active
+  const category = await Category.findOne({
+    _id: categoryId,
+    vendorId: req.user.vendorId,
+    status: "active",
+  });
   if (!category) throw "Category not found or inactive.";
-  if (!supplier) throw "Supplier not found or inactive.";
 
   const product = await Product.create({
     vendorId: req.user.vendorId,
     name,
     sku: normalizedSku ? normalizedSku.toUpperCase() : "",
     categoryId,
-    supplierId,
     stock,
     sellingPrice,
     purchasePrice,
@@ -64,7 +53,7 @@ export const getProducts = async (req, res) => {
     vendorId: req.user.vendorId,
   })
     .populate("categoryId", "categoryName")
-    .populate("supplierId", "supplierName")
+    .populate("supplierId", "companyName")
     .sort({ createdAt: -1 });
 
   res.status(200).json({
@@ -80,7 +69,7 @@ export const getProductById = async (req, res) => {
     vendorId: req.user.vendorId,
   })
     .populate("categoryId", "categoryName")
-    .populate("supplierId", "supplierName phone email address");
+    .populate("supplierId", "companyName contactPerson companyEmail phone address");
 
   if (!product) throw "Product not found.";
 
@@ -103,7 +92,6 @@ export const updateProduct = async (req, res) => {
     name,
     sku,
     categoryId,
-    supplierId,
     stock,
     sellingPrice,
     purchasePrice,
@@ -136,16 +124,6 @@ export const updateProduct = async (req, res) => {
     product.categoryId = categoryId;
   }
 
-  if (supplierId !== undefined) {
-    const supplier = await Supplier.findOne({
-      _id: supplierId,
-      vendorId: req.user.vendorId,
-      status: "active",
-    });
-    if (!supplier) throw "Supplier not found or inactive.";
-    product.supplierId = supplierId;
-  }
-
   if (name !== undefined) product.name = name;
   if (stock !== undefined) product.stock = stock;
   if (sellingPrice !== undefined) product.sellingPrice = sellingPrice;
@@ -157,7 +135,7 @@ export const updateProduct = async (req, res) => {
 
   const populated = await Product.findById(product._id)
     .populate("categoryId", "categoryName")
-    .populate("supplierId", "supplierName phone email address");
+    .populate("supplierId", "companyName contactPerson companyEmail phone address");
 
   res.status(200).json({
     success: true,
@@ -181,3 +159,4 @@ export const deleteProduct = async (req, res) => {
     message: "Product deleted successfully.",
   });
 };
+

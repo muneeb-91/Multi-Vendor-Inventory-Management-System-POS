@@ -17,6 +17,7 @@ import {
   Armchair,
   Printer,
   Warehouse,
+  Wallet,
   Truck,
   TrendingUp,
   Building2,
@@ -556,6 +557,7 @@ export const vendorNavItems = [
   { label: "Products", icon: Package, to: "/vendor/products" },
   { label: "Orders", icon: ShoppingCart, to: "/vendor/orders" },
   { label: "Purchases", icon: Warehouse, to: "/vendor/purchases" },
+  { label: "Expenses", icon: Wallet, to: "/vendor/expenses" },
   { label: "Reports", icon: BarChart2, to: "/vendor/reports" },
   { label: "Managers", icon: Users, to: "/vendor/managers" },
   { label: "Settings", icon: Settings, to: "/vendor/settings" },
@@ -569,6 +571,7 @@ export const VENDOR_NO_SEARCHBAR_ROUTES = [
   "/vendor/reports",
   "/vendor/purchases",
   "/vendor/purchases/add",
+  "/vendor/expenses",
 ];
 
 // Create Order

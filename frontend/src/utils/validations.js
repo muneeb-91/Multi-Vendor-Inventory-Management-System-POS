@@ -23,19 +23,28 @@ export const validateLoginForm = ({ email, password }) => {
 
 export const validateSupplier = (formData) => {
   const e = {};
-  const supplierName = formData.supplierName.trim();
-  const phone = formData.phone.trim();
-  const email = formData.email.trim();
-  const address = formData.address.trim();
-  if (!supplierName) e.supplierName = "Supplier name is required.";
-  else if (supplierName.length < 2) e.supplierName = "Must be at least 2 characters.";
-  else if (supplierName.length > 30) e.supplierName = "Must be 30 characters or less.";
+  const companyName = (formData.companyName || "").trim();
+  const companyEmail = (formData.companyEmail || "").trim();
+  const contactPerson = (formData.contactPerson || "").trim();
+  const phone = (formData.phone || "").trim();
+  const address = (formData.address || "").trim();
+
+  if (!companyName) e.companyName = "Company name is required.";
+  else if (companyName.length < 2) e.companyName = "Must be at least 2 characters.";
+  else if (companyName.length > 60) e.companyName = "Must be 60 characters or less.";
+
+  if (!contactPerson) e.contactPerson = "Contact person is required.";
+  else if (contactPerson.length < 2) e.contactPerson = "Must be at least 2 characters.";
+  else if (contactPerson.length > 50) e.contactPerson = "Must be 50 characters or less.";
+
   if (!phone) e.phone = "Phone number is required.";
   else if (phone.length < 11) e.phone = "Must be at least 11 digits.";
   else if (phone.length > 15) e.phone = "Must be 15 digits or less.";
-  if (email && !/^\S+@\S+\.\S+$/.test(email)) e.email = "Enter a valid email address.";
+
+  if (companyEmail && !/^\S+@\S+\.\S+$/.test(companyEmail)) e.companyEmail = "Enter a valid email address.";
+
   if (!address) e.address = "Address is required.";
-  else if (address.length > 20) e.address = "Must be 20 characters or less.";
+  else if (address.length > 100) e.address = "Must be 100 characters or less.";
   return e;
 };
 
@@ -67,19 +76,28 @@ export const validateEditCategory = (formData) => {
 
 export const validateEditSupplier = (formData) => {
   const e = {};
-  const supplierName = formData.supplierName.trim();
-  const phone = formData.phone.trim();
-  const email = formData.email.trim();
-  const address = formData.address.trim();
-  if (!supplierName) e.supplierName = "Supplier name is required.";
-  else if (supplierName.length < 2) e.supplierName = "Must be at least 2 characters.";
-  else if (supplierName.length > 30) e.supplierName = "Must be 30 characters or less.";
+  const companyName = (formData.companyName || "").trim();
+  const companyEmail = (formData.companyEmail || "").trim();
+  const contactPerson = (formData.contactPerson || "").trim();
+  const phone = (formData.phone || "").trim();
+  const address = (formData.address || "").trim();
+
+  if (!companyName) e.companyName = "Company name is required.";
+  else if (companyName.length < 2) e.companyName = "Must be at least 2 characters.";
+  else if (companyName.length > 60) e.companyName = "Must be 60 characters or less.";
+
+  if (!contactPerson) e.contactPerson = "Contact person is required.";
+  else if (contactPerson.length < 2) e.contactPerson = "Must be at least 2 characters.";
+  else if (contactPerson.length > 50) e.contactPerson = "Must be 50 characters or less.";
+
   if (!phone) e.phone = "Phone number is required.";
   else if (phone.length < 11) e.phone = "Must be at least 11 digits.";
   else if (phone.length > 15) e.phone = "Must be 15 digits or less.";
-  if (email && !/^\S+@\S+\.\S+$/.test(email)) e.email = "Enter a valid email address.";
+
+  if (companyEmail && !/^\S+@\S+\.\S+$/.test(companyEmail)) e.companyEmail = "Enter a valid email address.";
+
   if (!address) e.address = "Address is required.";
-  else if (address.length > 20) e.address = "Must be 20 characters or less.";
+  else if (address.length > 100) e.address = "Must be 100 characters or less.";
   return e;
 };
 
@@ -140,7 +158,7 @@ export const validateProduct = (formData) => {
 
   if (formData.sku?.trim() && formData.sku.trim().length < 2) errors.sku = "SKU must be at least 2 characters.";
   if (!formData.categoryId) errors.categoryId = "Please select a category.";
-  if (!formData.supplierId) errors.supplierId = "Please select a supplier.";
+
 
   if (formData.stock === "" || formData.stock === null || formData.stock === undefined) errors.stock = "Stock quantity is required.";
   else if (Number(formData.stock) < 0) errors.stock = "Negative values are not allowed.";

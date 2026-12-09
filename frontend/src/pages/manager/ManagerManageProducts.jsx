@@ -35,7 +35,7 @@ const ManagerManageProducts = () => {
   const q = globalSearch.trim().toLowerCase();
   const filtered = products.filter((p) => {
     const matchCat = categoryFilter === "All" || p.categoryId?.categoryName === categoryFilter;
-    const matchQ = !q || [p.name, p.sku, p.categoryId?.categoryName, p.supplierId?.supplierName].some((v) => String(v || "").toLowerCase().includes(q));
+    const matchQ = !q || [p.name, p.sku, p.categoryId?.categoryName, p.supplierId?.companyName].some((v) => String(v || "").toLowerCase().includes(q));
     return matchCat && matchQ;
   });
 
@@ -80,7 +80,7 @@ const ManagerManageProducts = () => {
                     </div>
                   </td>
                   <td className="px-5 py-4 hidden sm:table-cell"><span className={categoryPill}>{p.categoryId?.categoryName || "-"}</span></td>
-                  <td className="px-5 py-4 text-gray-600 hidden lg:table-cell">{p.supplierId?.supplierName || "-"}</td>
+                  <td className="px-5 py-4 text-gray-600 hidden lg:table-cell">{p.supplierId?.companyName || "-"}</td>
                   <td className="px-5 py-4 text-right">
                     <span className={`flex items-center justify-end gap-1.5 ${stockText(p.stock)}`}>
                       <span className={`w-2 h-2 rounded-full shrink-0 ${stockDot(p.stock)}`} />
@@ -103,3 +103,4 @@ const ManagerManageProducts = () => {
 };
 
 export default ManagerManageProducts;
+

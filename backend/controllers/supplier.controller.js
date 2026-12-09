@@ -3,12 +3,12 @@ import Supplier from "../models/supplier.model.js";
 import Product from "../models/product.model.js";
 
 export const addSupplier = async (req, res) => {
-  const { supplierName, phone, email, address } = req.body;
+  const { companyName, companyEmail, contactPerson, phone, address } = req.body;
 
   const existingSupplier = await Supplier.findOne({
     vendorId: req.user.vendorId,
-    supplierName: {
-      $regex: new RegExp(`^${supplierName}$`, "i"),
+    companyName: {
+      $regex: new RegExp(`^${companyName}$`, "i"),
     },
   });
 
@@ -16,9 +16,10 @@ export const addSupplier = async (req, res) => {
 
   const supplier = await Supplier.create({
     vendorId: req.user.vendorId,
-    supplierName,
+    companyName,
+    companyEmail,
+    contactPerson,
     phone,
-    email,
     address,
   });
 
@@ -52,7 +53,13 @@ export const getSuppliers = async (req, res) => {
   if (search.trim()) {
     filter.$or = [
       {
-        supplierName: {
+        companyName: {
+          $regex: search.trim(),
+          $options: "i",
+        },
+      },
+      {
+        contactPerson: {
           $regex: search.trim(),
           $options: "i",
         },
@@ -64,7 +71,7 @@ export const getSuppliers = async (req, res) => {
         },
       },
       {
-        email: {
+        companyEmail: {
           $regex: search.trim(),
           $options: "i",
         },
@@ -123,9 +130,10 @@ export const updateSupplier = async (req, res) => {
   const { id } = req.params;
 
   const {
-    supplierName,
+    companyName,
+    companyEmail,
+    contactPerson,
     phone,
-    email,
     address,
   } = req.body;
 
@@ -142,8 +150,8 @@ export const updateSupplier = async (req, res) => {
   const existingSupplier = await Supplier.findOne({
     _id: { $ne: id },
     vendorId: req.user.vendorId,
-    supplierName: {
-      $regex: new RegExp(`^${supplierName}$`, "i"),
+    companyName: {
+      $regex: new RegExp(`^${companyName}$`, "i"),
     },
   });
 
@@ -151,9 +159,10 @@ export const updateSupplier = async (req, res) => {
     throw "Supplier with this name already exists.";
   }
 
-  supplier.supplierName = supplierName;
+  supplier.companyName = companyName;
+  supplier.companyEmail = companyEmail;
+  supplier.contactPerson = contactPerson;
   supplier.phone = phone;
-  supplier.email = email;
   supplier.address = address;
 
   await supplier.save();
