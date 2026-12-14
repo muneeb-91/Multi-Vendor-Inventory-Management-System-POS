@@ -225,14 +225,14 @@ const Suppliers = () => {
                           <div
                             className={`w-9 h-9 rounded-lg flex items-center justify-center text-sm font-bold shrink-0 bg-secondary/80 text-tertiary `}
                           >
-                            {(supplier?.companyName || "?").charAt(0).toUpperCase()}
+                            {(supplier?.companyName || supplier?.supplierName || "?").charAt(0).toUpperCase()}
                           </div>
                           <div>
                             <p className="font-semibold text-primary leading-tight">
-                              {supplier?.companyName}
+                              {supplier?.companyName || supplier?.supplierName || "-"}
                             </p>
                             <p className="text-xs text-gray-400 mt-0.5 hidden sm:block">
-                              {supplier?.companyEmail || "-"}
+                              {supplier?.companyEmail || supplier?.email || "-"}
                             </p>
                           </div>
                         </div>

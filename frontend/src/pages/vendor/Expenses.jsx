@@ -11,6 +11,7 @@ import {
   Wrench,
   Megaphone,
   Receipt,
+  MoreHorizontal,
 } from "lucide-react";
 import { toast } from "react-toastify";
 import {
@@ -31,6 +32,7 @@ const expenseTypes = [
   { value: "packaging", label: "Packaging", icon: Package, color: "text-orange-600", bg: "bg-orange-50" },
   { value: "maintenance", label: "Maintenance", icon: Wrench, color: "text-rose-600", bg: "bg-rose-50" },
   { value: "marketing", label: "Marketing", icon: Megaphone, color: "text-violet-600", bg: "bg-violet-50" },
+  { value: "others", label: "Others", icon: MoreHorizontal, color: "text-slate-600", bg: "bg-slate-100" },
 ];
 
 const typeMeta = (type) =>
@@ -54,6 +56,7 @@ const Expenses = () => {
   const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
   const [startDate, setStartDate] = useState(toInputDate(monthStart));
   const [endDate, setEndDate] = useState(toInputDate(today));
+  const [typeFilter, setTypeFilter] = useState("all");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
@@ -61,17 +64,17 @@ const Expenses = () => {
   const [summary, setSummary] = useState({
     count: 0,
     totalAmount: 0,
-    byType: { general: 0, rent: 0, utilities: 0, salaries: 0, transport: 0, packaging: 0, maintenance: 0, marketing: 0 },
+    byType: { general: 0, rent: 0, utilities: 0, salaries: 0, transport: 0, packaging: 0, maintenance: 0, marketing: 0, others: 0 },
   });
   const [form, setForm] = useState(emptyForm);
 
   useEffect(() => {
     let active = true;
-    getExpensesRequest({ startDate, endDate })
+    getExpensesRequest({ startDate, endDate, type: typeFilter })
       .then((res) => {
         if (!active) return;
         setExpenses(res.expenses || []);
-        setSummary(res.summary || { count: 0, totalAmount: 0, byType: { general: 0, rent: 0, utilities: 0, salaries: 0, transport: 0, packaging: 0, maintenance: 0, marketing: 0 } });
+        setSummary(res.summary || { count: 0, totalAmount: 0, byType: { general: 0, rent: 0, utilities: 0, salaries: 0, transport: 0, packaging: 0, maintenance: 0, marketing: 0, others: 0 } });
       })
       .catch((error) => {
         if (active) toast.error(error.response?.data?.error || "Failed to load expenses.");
@@ -80,7 +83,7 @@ const Expenses = () => {
         if (active) setLoading(false);
       });
     return () => { active = false; };
-  }, [startDate, endDate, reloadKey]);
+  }, [startDate, endDate, typeFilter, reloadKey]);
 
   const setField = (name, value) => setForm((p) => ({ ...p, [name]: value }));
 
@@ -161,38 +164,53 @@ const Expenses = () => {
 
         {/* Summary + list */}
         <div className="lg:col-span-2 space-y-5">
-          {/* Date range */}
-          <div className="flex flex-col sm:flex-row sm:items-end gap-3 bg-white border border-gray-100 rounded-xl p-3">
-            <div>
-              <label className="block text-xs font-medium text-gray-500 mb-1">From</label>
-              <div className="relative">
-                <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                <input type="date" value={startDate} onChange={(e) => { setLoading(true); setStartDate(e.target.value); }} className="pl-9 pr-3 py-2 border border-gray-200 rounded-lg text-sm text-primary outline-none focus:border-secondary" />
+          {/* Date range + type filter */}
+          <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-3 bg-white border border-gray-100 rounded-xl p-3">
+            <div className="flex flex-col sm:flex-row sm:items-end gap-3">
+              <div>
+                <label className="block text-xs font-medium text-gray-500 mb-1">From</label>
+                <div className="relative">
+                  <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                  <input type="date" value={startDate} onChange={(e) => { setLoading(true); setStartDate(e.target.value); }} className="pl-9 pr-3 py-2 border border-gray-200 rounded-lg text-sm text-primary outline-none focus:border-secondary" />
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-gray-500 mb-1">To</label>
+                <div className="relative">
+                  <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                  <input type="date" value={endDate} onChange={(e) => { setLoading(true); setEndDate(e.target.value); }} className="pl-9 pr-3 py-2 border border-gray-200 rounded-lg text-sm text-primary outline-none focus:border-secondary" />
+                </div>
               </div>
             </div>
-            <div>
-              <label className="block text-xs font-medium text-gray-500 mb-1">To</label>
-              <div className="relative">
-                <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                <input type="date" value={endDate} onChange={(e) => { setLoading(true); setEndDate(e.target.value); }} className="pl-9 pr-3 py-2 border border-gray-200 rounded-lg text-sm text-primary outline-none focus:border-secondary" />
-              </div>
+            <div className="sm:w-56">
+              <label className="block text-xs font-medium text-gray-500 mb-1">Filter by type</label>
+              <select
+                value={typeFilter}
+                onChange={(e) => { setLoading(true); setTypeFilter(e.target.value); }}
+                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm text-primary bg-white outline-none focus:border-secondary cursor-pointer"
+              >
+                <option value="all">All Categories</option>
+                {expenseTypes.map((t) => (
+                  <option key={t.value} value={t.value}>{t.label}</option>
+                ))}
+              </select>
             </div>
           </div>
 
           {/* Summary cards */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="bg-white border border-gray-100 rounded-xl p-4">
-              <p className="text-xs text-gray-400 mb-1">Total</p>
-              <p className="text-lg font-bold text-primary">Rs {Number(summary.totalAmount || 0).toLocaleString()}</p>
+              <p className="text-xs text-gray-400 mb-1">Total Expense</p>
+              <p className="text-2xl font-bold text-primary">Rs {Number(summary.totalAmount || 0).toLocaleString()}</p>
+              <p className="text-xs text-gray-400 mt-1">
+                For selected period{typeFilter !== "all" ? ` (${typeMeta(typeFilter).label})` : ""}
+              </p>
             </div>
-            {expenseTypes.map((t) => (
-              <div key={t.value} className="bg-white border border-gray-100 rounded-xl p-4">
-                <p className="text-xs text-gray-400 mb-1">{t.label}</p>
-                <p className={`text-lg font-bold ${t.color}`}>
-                  Rs {Number(summary.byType?.[t.value] || 0).toLocaleString()}
-                </p>
-              </div>
-            ))}
+            <div className="bg-white border border-gray-100 rounded-xl p-4">
+              <p className="text-xs text-gray-400 mb-1">Entries</p>
+              <p className="text-2xl font-bold text-primary">{summary.count || 0}</p>
+              <p className="text-xs text-gray-400 mt-1">Expense records found</p>
+            </div>
           </div>
 
           {/* List */}

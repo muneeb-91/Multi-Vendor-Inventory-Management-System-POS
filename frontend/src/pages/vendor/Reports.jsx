@@ -77,10 +77,11 @@ const Reports = () => {
         <Loader className="py-16 text-gray-500" />
       ) : (
         <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
             <StatCard label="Total Revenue" value={`Rs ${Number(orders.totalRevenue || 0).toLocaleString()}`} sub={`${orders.total || 0} completed orders`} icon={DollarSign} iconBg="bg-green-50" iconColor="text-secondary" />
-            <StatCard label="Total Spending" value={`Rs ${Number(purchases.totalSpent || 0).toLocaleString()}`} sub={`${purchases.total || 0} purchases`} icon={Wallet} iconBg="bg-red-50" iconColor="text-red-500" />
+            <StatCard label="Sold Goods Cost" value={`Rs ${Number(profit.soldGoodsCost || 0).toLocaleString()}`} sub="Cost of sold items" icon={Package} iconBg="bg-orange-50" iconColor="text-orange-600" />
             <StatCard label="Gross Profit" value={`Rs ${Number(profit.grossProfit || 0).toLocaleString()}`} sub={`Margin: ${profit.margin || 0}%`} icon={TrendingUp} iconBg="bg-indigo-50" iconColor="text-indigo-500" />
+            <StatCard label="Total Spending" value={`Rs ${Number(purchases.totalSpent || 0).toLocaleString()}`} sub={`${purchases.total || 0} purchases`} icon={Wallet} iconBg="bg-red-50" iconColor="text-red-500" />
             <StatCard label="Items Sold" value={Number(orders.totalItemsSold || 0).toLocaleString()} sub={`Cancelled: ${orders.cancelled || 0}`} icon={ShoppingCart} iconBg="bg-amber-50" iconColor="text-amber-600" />
           </div>
 

@@ -50,6 +50,10 @@ const supplierSchema = new mongoose.Schema(
       enum: ["active", "inactive"],
       default: "active",
     },
+
+    // Legacy fields kept for backward compatibility with old supplier records
+    supplierName: { type: String, trim: true },
+    email: { type: String, trim: true, lowercase: true },
   },
   {
     timestamps: true,

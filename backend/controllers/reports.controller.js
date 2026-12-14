@@ -76,9 +76,32 @@ export const getVendorReports = async (req, res) => {
     { $limit: 5 },
   ]);
 
+  const [costAgg] = await Order.aggregate([
+    { $match: completedOrderMatch },
+    { $unwind: "$items" },
+    {
+      $lookup: {
+        from: "products",
+        localField: "items.productId",
+        foreignField: "_id",
+        as: "product",
+      },
+    },
+    { $unwind: { path: "$product", preserveNullAndEmptyArrays: true } },
+    {
+      $group: {
+        _id: null,
+        soldGoodsCost: {
+          $sum: { $multiply: ["$items.quantity", { $ifNull: ["$product.purchasePrice", 0] }] },
+        },
+      },
+    },
+  ]);
+
   const totalRevenue = orderAgg?.totalRevenue || 0;
   const totalSpent = purchaseAgg?.totalSpent || 0;
-  const grossProfit = totalRevenue - totalSpent;
+  const soldGoodsCost = costAgg?.soldGoodsCost || 0;
+  const grossProfit = totalRevenue - soldGoodsCost;
 
   res.status(200).json({
     success: true,
@@ -98,6 +121,7 @@ export const getVendorReports = async (req, res) => {
       },
       profit: {
         grossProfit,
+        soldGoodsCost,
         margin: totalRevenue > 0 ? Number(((grossProfit / totalRevenue) * 100).toFixed(2)) : 0,
       },
       products: {

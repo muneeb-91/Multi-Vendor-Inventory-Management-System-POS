@@ -12,7 +12,7 @@ const DeleteSupplier = ({ supplier, onClose, onConfirm }) => {
         <div className="text-center">
           <h3 className="font-bold text-primary">Remove Supplier?</h3>
           <p className="text-sm text-gray-500 mt-1">
-            <span className="font-medium text-primary">{supplier.companyName}</span> will be permanently removed.
+            <span className="font-medium text-primary">{supplier.companyName || supplier.supplierName}</span> will be permanently removed.
           </p>
         </div>
         <div className="flex gap-3">

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, Plus, Trash2, ShoppingBag } from "lucide-react";
 import { toast } from "react-toastify";
@@ -141,10 +141,10 @@ const AddPurchase = () => {
               <div key={index} className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end p-3 rounded-lg border border-gray-100 bg-gray-50/50">
                 <div className="md:col-span-5">
                   <label className="block text-xs font-medium text-gray-500 mb-1">Product *</label>
-                  <select value={item.productId} onChange={(e) => setItem(index, "productId", e.target.value)} className={`${inputClass} cursor-pointer bg-white`}>
-                    <option value="">Select product</option>
+                  <select value={item.productId} onChange={(e) => setItem(index, "productId", e.target.value)} className={`${inputClass} cursor-pointer bg-white text-primary`}>
+                    <option value="" style={{ color: "#0F172A", backgroundColor: "#ffffff" }}>Select product</option>
                     {products.map((p) => (
-                      <option key={p._id} value={p._id}>{p.name} {p.sku ? `(${p.sku})` : ""}</option>
+                      <option key={p._id} value={p._id} style={{ color: "#0F172A", backgroundColor: "#ffffff" }}>{p.name}  &nbsp;-&nbsp; ({p.stock ?? 0} pcs)</option>
                     ))}
                   </select>
                 </div>
@@ -196,4 +196,5 @@ const AddPurchase = () => {
 };
 
 export default AddPurchase;
+
 

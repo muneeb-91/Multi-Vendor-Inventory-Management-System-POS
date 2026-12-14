@@ -13,11 +13,11 @@ import {
 import { updateSupplierRequest } from "../features/supplier/supplierAPI.js";
 
 const buildInitial = (supplier) => ({
-  companyName: supplier?.companyName?.trim() || "",
-  companyEmail: supplier?.companyEmail?.trim() || "",
-  contactPerson: supplier?.contactPerson?.trim() || "",
-  phone: supplier?.phone?.trim() || "",
-  address: supplier?.address?.trim() || "",
+  companyName: (supplier?.companyName || supplier?.supplierName || "").trim(),
+  companyEmail: (supplier?.companyEmail || supplier?.email || "").trim(),
+  contactPerson: (supplier?.contactPerson || "").trim(),
+  phone: (supplier?.phone || "").trim(),
+  address: (supplier?.address || "").trim(),
 });
 
 const inputClass = (hasError) =>
