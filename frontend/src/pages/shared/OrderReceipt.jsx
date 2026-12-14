@@ -22,6 +22,12 @@ const OrderReceipt = () => {
   }
 
   const isRefunded = order.paymentStatus === "refunded";
+  const store = {
+    shopName: order.store?.shopName || user?.shopName || "Your Store",
+    ownerName: order.store?.ownerName || user?.ownerName || "",
+    phone: order.store?.phone || user?.phone || "",
+    businessAddress: order.store?.businessAddress || user?.businessAddress || "",
+  };
   const handlePrint = () => window.print();
 
   return (
@@ -39,40 +45,39 @@ const OrderReceipt = () => {
         <div className="bg-white w-full max-w-2xl rounded-2xl shadow-sm border border-gray-100 overflow-hidden print:shadow-none print:border-none print:rounded-none">
           <div className="h-1.5 bg-secondary w-full" />
           <div className="px-10 py-8 space-y-8">
-            <div className="flex items-start justify-between gap-6">
-
-
-                <div>
-                  <div className="flex items-center justify-start gap-2 mb-5">
-                  <Store strokeWidth={3} className="size-7 lg:size-9 text-secondary" />
-                  <p className="text-2xl lg:text-3xl font-bold text-primary leading-tight">Stock<span className="text-secondary">Flow</span></p>
-                  </div>
-                  <div className="text-xs text-gray-500 leading-relaxed space-y-1">
-                  <p className="text-xs text-gray-400">POS Receipt</p>
-                  <p className="text-xs text-gray-400 mt-1">Vendor: {user?.name || "Vendor"}</p>
-                    <p>Generated for: {order.customerName}</p>
-                    <p>Payment: <span className="capitalize">{order.paymentMethod}</span></p>
-                  </div>
+            <div className="text-center border-b border-gray-100 pb-6">
+              <div className="flex items-center justify-center gap-2 mb-2">
+                <h1 className="text-2xl lg:text-3xl font-black text-primary leading-tight break-word">{store.shopName}</h1>
+              </div>
+              {(store.ownerName || store.phone || store.businessAddress) && (
+                <div className="text-xs text-gray-500 leading-relaxed space-y-0.5">
+                  {store.ownerName && <p>Owner: {store.ownerName}</p>}
+                  {(store.phone || store.businessAddress) && (
+                    <p>{[store.phone, store.businessAddress].filter(Boolean).join(" • ")}</p>
+                  )}
                 </div>
+              )}
+              <p className="mt-2 text-[10px] font-bold uppercase tracking-[0.2em] text-secondary">POS Receipt</p>
+            </div>
+
+            <div className="flex items-start justify-between gap-6">
+              <div className="space-y-1 text-xs text-gray-500">
+                <div className="flex gap-2"><span className="text-gray-400 w-16 shrink-0">Invoice</span><span className="font-mono font-semibold text-primary">{order.orderNumber}</span></div>
+                <div className="flex gap-2"><span className="text-gray-400 w-16 shrink-0">Date</span><span className="font-medium text-primary">{formatDate(order.createdAt)}</span></div>
+                <div className="flex gap-2"><span className="text-gray-400 w-16 shrink-0">Status</span><span className="font-medium text-primary capitalize">{order.orderStatus}</span></div>
+              </div>
 
               <div className="text-right">
-                <h1 className="text-2xl lg:text-3xl font-black text-primary tracking-tight">RECEIPT</h1>
-                <div className="flex items-center justify-end gap-1.5">
+                <h2 className="text-xl lg:text-2xl font-black text-primary tracking-tight">RECEIPT</h2>
+                <div className="flex items-center justify-end gap-1.5 mt-1">
                   <span className={`inline-flex items-center gap-1.5 lg:px-3 px-2 lg:py-1 py-0.5 rounded-full border text-xs font-semibold ${isRefunded ? "border-amber-200 bg-amber-50 text-amber-700" : "border-secondary/30 bg-green-50 text-secondary"}`}>
                     <CheckCircle className="lg:size-3.5 size-3" /> {isRefunded ? "REFUNDED" : "PAID"}
                   </span>
                 </div>
-                <div className="mt-4 space-y-1 text-xs text-gray-500">
-                  <div className="flex items-center justify-end gap-2"><span className="text-gray-400">Invoice No</span><span className="font-mono font-semibold text-primary">{order.orderNumber}</span></div>
-                  <div className="flex items-center justify-end gap-2"><span className="text-gray-400">Date</span><span className="font-medium text-primary">{formatDate(order.createdAt)}</span></div>
-                  <div className="flex items-center justify-end gap-2"><span className="text-gray-400">Status</span><span className="font-medium text-primary capitalize">{order.orderStatus}</span></div>
-                </div>
               </div>
             </div>
 
-            <hr className="border-gray-100" />
-
-            <div className="grid grid-cols-2 gap-8">
+            <div className="flex items-center justify-between gap-6">
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-2">Billed To</p>
                 <p className="font-bold text-primary text-sm">{order.customerName}</p>
@@ -123,7 +128,9 @@ const OrderReceipt = () => {
             <hr className="border-gray-100" />
             <div className="text-center space-y-1.5">
               <p className="text-xs text-gray-500">Thank you for your business.</p>
-              <p className="text-[10px] font-semibold tracking-widest text-gray-300 uppercase">POS System</p>
+              <p className="text-[10px] tracking-wide text-gray-400">
+                Powered by <span className="font-bold text-secondary">StockFlow</span>
+              </p>
             </div>
           </div>
           <div className="h-1.5 bg-secondary w-full" />

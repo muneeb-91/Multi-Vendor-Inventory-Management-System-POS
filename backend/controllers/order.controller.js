@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 
 import Order from "../models/order.model.js";
 import Product from "../models/product.model.js";
+import Vendor from "../models/vendor.model.js";
 
 import { generateOrderNumber } from "../utils/generateOrderNumber.js";
 
@@ -26,6 +27,12 @@ export const createOrder = async (req, res) => {
   try {
     // Generate Order Number
     const orderNumber = await generateOrderNumber(session);
+
+    const vendor = await Vendor.findById(req.user.vendorId).session(session);
+    if (!vendor) {
+      throw "Vendor not found.";
+    }
+
     // Fetch Products
     const productIds = items.map((item) => item.productId);
 
@@ -98,6 +105,12 @@ export const createOrder = async (req, res) => {
       [
         {
           vendorId: req.user.vendorId,
+          store: {
+            shopName: vendor.shopName,
+            ownerName: vendor.ownerName,
+            phone: vendor.phone,
+            businessAddress: vendor.businessAddress,
+          },
           generatedBy: {
             id: req.user._id,
             role: req.user.role,

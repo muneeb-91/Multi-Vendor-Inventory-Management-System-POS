@@ -41,6 +41,37 @@ const orderItemSchema = new mongoose.Schema(
   { _id: false },
 );
 
+const storeSnapshotSchema = new mongoose.Schema(
+  {
+    shopName: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    ownerName: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    phone: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    businessAddress: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+  },
+  {
+    _id: false,
+  },
+);
+
 const userSnapshotSchema = new mongoose.Schema(
   {
     id: {
@@ -72,6 +103,11 @@ const orderSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "Vendor",
       required: true,
+    },
+
+    store: {
+      type: storeSnapshotSchema,
+      default: null,
     },
 
     generatedBy: {
