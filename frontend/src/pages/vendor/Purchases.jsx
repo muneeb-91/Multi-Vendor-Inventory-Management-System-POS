@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useOutletContext } from "react-router-dom";
 import { Plus, Calendar, ShoppingBag } from "lucide-react";
 import { toast } from "react-toastify";
 import { getPurchasesRequest } from "../../features/purchase/purchaseAPI.js";
@@ -9,6 +9,7 @@ import Loader from "../../components/shared/Loader.jsx";
 const toInputDate = (d) => d.toISOString().slice(0, 10);
 
 const Purchases = () => {
+  const { globalSearch = "" } = useOutletContext() || {};
   const today = new Date();
   const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
   const [startDate, setStartDate] = useState(toInputDate(monthStart));
@@ -33,6 +34,15 @@ const Purchases = () => {
       });
     return () => { active = false; };
   }, [startDate, endDate]);
+
+  const q = globalSearch.trim().toLowerCase();
+  const filteredPurchases = purchases.filter((p) => {
+    if (!q) return true;
+    const supplier = (p.supplierName || p.supplierId?.companyName || "").toLowerCase();
+    const notes = (p.notes || "").toLowerCase();
+    const items = (p.items || []).map((it) => String(it.productName || "").toLowerCase()).join(" ");
+    return supplier.includes(q) || notes.includes(q) || items.includes(q);
+  });
 
   return (
     <div className="space-y-6">
@@ -93,7 +103,7 @@ const Purchases = () => {
               {loading && (
                 <tr><td colSpan={5} className="py-6"><Loader className="text-gray-500" /></td></tr>
               )}
-              {!loading && purchases.map((p) => (
+              {!loading && filteredPurchases.map((p) => (
                 <tr key={p._id} className="border-b border-gray-50 hover:bg-gray-50 transition-colors">
                   <td className="px-5 py-4 text-gray-700">{p.purchaseDate ? formatDate(p.purchaseDate) : "-"}</td>
                   <td className="px-5 py-4 font-medium text-primary">{p.supplierName || p.supplierId?.companyName || "-"}</td>
@@ -104,7 +114,7 @@ const Purchases = () => {
                   <td className="px-5 py-4 text-gray-500 hidden lg:table-cell">{p.notes || "-"}</td>
                 </tr>
               ))}
-              {!loading && purchases.length === 0 && (
+              {!loading && filteredPurchases.length === 0 && (
                 <tr>
                   <td colSpan={5} className="px-5 py-14 text-center">
                     <div className="flex flex-col items-center gap-2 text-gray-400">

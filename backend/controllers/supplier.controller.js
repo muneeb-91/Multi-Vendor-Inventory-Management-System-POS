@@ -51,31 +51,15 @@ export const getSuppliers = async (req, res) => {
 
   // Search
   if (search.trim()) {
+    const q = search.trim();
     filter.$or = [
-      {
-        companyName: {
-          $regex: search.trim(),
-          $options: "i",
-        },
-      },
-      {
-        contactPerson: {
-          $regex: search.trim(),
-          $options: "i",
-        },
-      },
-      {
-        phone: {
-          $regex: search.trim(),
-          $options: "i",
-        },
-      },
-      {
-        companyEmail: {
-          $regex: search.trim(),
-          $options: "i",
-        },
-      },
+      { companyName: { $regex: q, $options: "i" } },
+      { contactPerson: { $regex: q, $options: "i" } },
+      { phone: { $regex: q, $options: "i" } },
+      { companyEmail: { $regex: q, $options: "i" } },
+      // legacy fields (old supplier records)
+      { supplierName: { $regex: q, $options: "i" } },
+      { email: { $regex: q, $options: "i" } },
     ];
   }
 

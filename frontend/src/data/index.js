@@ -569,7 +569,6 @@ export const VENDOR_NO_SEARCHBAR_ROUTES = [
   "/vendor/settings",
   "/vendor/order-receipt",
   "/vendor/reports",
-  "/vendor/purchases",
   "/vendor/purchases/add",
   "/vendor/expenses",
 ];

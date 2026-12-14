@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { Package, AlertTriangle, ShoppingCart, DollarSign, TrendingUp, AlertCircle, Plus, ClipboardList, UserPlus, MoreVertical } from "lucide-react";
+import { Package, AlertTriangle, ShoppingCart, DollarSign, TrendingUp, AlertCircle } from "lucide-react";
 import { toast } from "react-toastify";
 import { quickActions } from "../../data";
 import { fetchProductsStart, fetchProductsSuccess, fetchProductsFailure } from "../../features/product/productSlice.js";
@@ -9,7 +9,6 @@ import { getProductsRequest } from "../../features/product/productAPI.js";
 import { fetchOrdersStart, fetchOrdersSuccess, fetchOrdersFailure } from "../../features/order/orderSlice.js";
 import { getOrdersRequest } from "../../features/order/orderAPI.js";
 import Loader from "../../components/shared/Loader.jsx";
-import { formatDate } from "../../utils/formatDate.js";
 
 const fmt = (n) => "Rs " + Number(n || 0).toLocaleString("en-PK", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const fmtShort = (n) => "Rs " + Number(n || 0).toLocaleString("en-PK");
@@ -54,7 +53,7 @@ const VendorDashboard = () => {
 
   const stats = useMemo(() => {
     const activeProducts = products.filter((p) => p.status === "active");
-    const lowStock = products.filter((p) => Number(p.stockQuantity) <= Number(p.lowStockThreshold || 0));
+    const lowStock = products.filter((p) => Number(p.stock ?? 0) <= 5);
     const today = new Date();
     const todaysOrders = orders.filter((o) => {
       const d = new Date(o.createdAt);
@@ -115,7 +114,7 @@ const VendorDashboard = () => {
           <div className="lg:col-span-2 space-y-5">
             <div className="bg-white border border-gray-100 rounded-xl p-5">
               <h2 className="font-semibold text-primary mb-4 flex items-center gap-2">
-                <span className="text-secondary">⚡</span> Quick Actions
+                Quick Actions
               </h2>
               <div className="grid grid-cols-3 gap-3">
                 {quickActions.map(({ label, icon: Icon, to }) => (
@@ -146,7 +145,7 @@ const VendorDashboard = () => {
                   </thead>
                   <tbody>
                     {recentProducts.map((p) => {
-                      const low = Number(p.stockQuantity) <= Number(p.lowStockThreshold || 0);
+                      const qty = Number(p.stock ?? 0); const out = qty <= 0; const low = qty > 0 && qty <= 5;
                       return (
                         <tr key={p._id} className="border-b border-gray-50 hover:bg-gray-50 transition-colors">
                           <td className="px-5 py-3.5">
@@ -161,7 +160,7 @@ const VendorDashboard = () => {
                           <td className="px-5 py-3.5 text-gray-700">{fmt(p.sellingPrice)}</td>
                           <td className="px-5 py-3.5">
                             <span className={`px-2.5 py-1 rounded-lg text-xs font-semibold ${low ? "bg-red-50 text-red-600" : "bg-indigo-50 text-indigo-600"}`}>
-                              {low ? `Low Stock (${p.stockQuantity})` : `In Stock (${p.stockQuantity})`}
+                              {out ? `Out of Stock (${qty})` : low ? `Low Stock (${qty})` : `In Stock (${qty})`}
                             </span>
                           </td>
                         </tr>
