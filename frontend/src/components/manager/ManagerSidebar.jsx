@@ -29,7 +29,7 @@ const ManagerSidebar = () => {
   };
 
   return (
-    <aside className="w-60 min-h-screen bg-primary flex flex-col shrink-0 print:hidden">
+    <aside className="w-60 sticky overflow-y-auto min-h-screen bg-primary flex flex-col shrink-0 print:hidden">
       <div className="px-6 py-5 border-b border-white/10">
         <Link to="/" className="flex items-center gap-2 mb-1">
           <Store className="text-secondary size-5" />
