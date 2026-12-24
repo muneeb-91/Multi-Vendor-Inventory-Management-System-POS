@@ -15,7 +15,7 @@ const ManagerTopNavbar = ({ onMenuToggle, placeholder = "Search inventory...", s
   const showSearchBar = !MANAGER_NO_SEARCHBAR_ROUTES.includes(pathname);
 
   return (
-  <header className="h-14 bg-white border-b border-gray-100 flex items-center px-4 gap-4 sticky top-0 z-10">
+  <header className="h-14 bg-white border-b border-gray-100 flex items-center px-4 gap-4 sticky top-0 z-10 print:hidden">
     {/* Mobile toggle */}
     <button
       onClick={onMenuToggle}

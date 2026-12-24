@@ -1,5 +1,15 @@
 @import "tailwindcss";
 
+@page {
+    margin: 0;
+}
+
+@media print {
+    body {
+        background: #fff !important;
+    }
+}
+
 @theme {
     --color-primary: #0F172A;
     --color-secondary: #10B981;
