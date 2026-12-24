@@ -50,7 +50,7 @@ export const getProducts = async (req, res) => {
     vendorId: req.user.vendorId,
   })
     .populate("categoryId", "categoryName")
-    .populate("supplierId", "companyName")
+    .populate("supplierId", "companyName supplierName")
     .sort({ createdAt: -1 });
 
   res.status(200).json({

@@ -1,7 +1,6 @@
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import {
   Store,
-  LifeBuoy,
   LogOut,
 } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
@@ -89,13 +88,6 @@ const VendorSidebar = () => {
         </div>
       </div>
       <div className="mt-2 space-y-0.5">
-          <a
-            href="mailto:vendor@gmail.com"
-            className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium w-full text-gray-400 hover:bg-white/10 hover:text-white transition-colors"
-          >
-            <LifeBuoy className="w-4 h-4 shrink-0" />
-            Support
-          </a>
           <button
             onClick={handleLogout}
             className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium w-full text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-colors cursor-pointer"

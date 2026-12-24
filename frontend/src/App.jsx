@@ -45,7 +45,8 @@ import Suppliers from "./pages/vendor/Suppliers";
 // Manager pages imports
 import ManagerDashboard from "./pages/manager/ManagerDashboard";
 import ManagerManageProducts from "./pages/manager/ManagerManageProducts";
-import ManagerNotifications from "./pages/manager/ManagerNotifications";
+import ManagerStockAlerts from "./pages/manager/ManagerStockAlerts.jsx";
+import ManagerMyActivity from "./pages/manager/ManagerMyActivity.jsx";
 import AddCategory from "./pages/vendor/AddCategory.jsx";
 import AddSupplier from "./pages/vendor/AddSupplier.jsx";
 import AddManager from "./pages/vendor/AddManager.jsx";
@@ -183,10 +184,11 @@ function App() {
           <Route index element={<ManagerDashboard />} />
           <Route path="products" element={<ManagerManageProducts />} />
           <Route path="products/:id" element={<ProductDetails />} />
+          <Route path="stock-alerts" element={<ManagerStockAlerts />} />
           <Route path="orders" element={<OrdersHistory />} />
           <Route path="create-order" element={<CreateOrder />} />
           <Route path="order-receipt" element={<OrderReceipt />} />
-          <Route path="notifications" element={<ManagerNotifications />} />
+          <Route path="my-activity" element={<ManagerMyActivity />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />

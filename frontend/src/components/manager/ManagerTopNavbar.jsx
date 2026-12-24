@@ -1,4 +1,4 @@
-import { Bell, HelpCircle, Menu } from "lucide-react";
+import { Menu } from "lucide-react";
 import { useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { MANAGER_NO_SEARCHBAR_ROUTES } from "../../data";
@@ -9,7 +9,7 @@ const getInitials = (name = "") => {
   return parts.slice(0, 2).map((p) => p[0].toUpperCase()).join("");
 };
 
-const ManagerTopNavbar = ({ onMenuToggle, placeholder = "Search inventory...", searchValue = "", onSearchChange }) => {
+const ManagerTopNavbar = ({ onMenuToggle, placeholder = "Search products or orders...", searchValue = "", onSearchChange }) => {
   const {pathname} = useLocation();
   const { user } = useSelector((state) => state.auth);
   const showSearchBar = !MANAGER_NO_SEARCHBAR_ROUTES.includes(pathname);
@@ -44,16 +44,7 @@ const ManagerTopNavbar = ({ onMenuToggle, placeholder = "Search inventory...", s
       </div>
     </div>}
 
-    {/* Right */}
     <div className="ml-auto flex items-center gap-3">
-      <button className="relative p-2 rounded-lg hover:bg-gray-100 text-gray-500 cursor-pointer">
-        <Bell className="w-5 h-5" />
-        <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full" />
-      </button>
-      <button className="p-2 rounded-lg hover:bg-gray-100 text-gray-500 cursor-pointer max-sm:hidden">
-        <HelpCircle className="w-5 h-5" />
-      </button>
-      <div className="w-px h-6 bg-gray-200" />
       <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center" title={user?.name || "User"}>
         <span className="text-white text-xs font-semibold">{getInitials(user?.name)}</span>
       </div>
