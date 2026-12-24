@@ -2,7 +2,7 @@
 import { Link, useLocation, useNavigate, useOutletContext } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
-import { Eye, MoreVertical } from "lucide-react";
+import { MoreVertical } from "lucide-react";
 import Loader from "../../components/shared/Loader.jsx";
 import { formatDate } from "../../utils/formatDate.js";
 import { getOrdersRequest, cancelOrderRequest } from "../../features/order/orderAPI.js";
@@ -89,7 +89,10 @@ const OrdersHistory = () => {
                     <td className="px-6 py-4 text-sm font-mono font-medium text-primary">{order.orderNumber}</td>
                     <td className="px-6 py-4 text-sm text-gray-600">{order.customerName}</td>
                     <td className="px-6 py-4 text-sm font-semibold text-primary">{fmt(order.grandTotal)}</td>
-                    <td className="px-6 py-4 text-sm text-gray-600 capitalize">{order.paymentMethod}</td>
+                    <td className="px-6 py-4 text-sm text-gray-600">
+                      <span className="capitalize">{({ wallet: "Digital Wallet", jazzcash: "JazzCash", easypaisa: "Easypaisa" }[order.paymentMethod] || order.paymentMethod)}</span>
+                      {order.paymentDetail && <span className="block text-xs text-gray-400">{order.paymentDetail}</span>}
+                    </td>
                     <td className="px-6 py-4 text-sm">
                       <span className={`inline-flex px-2.5 py-1 rounded-full text-xs font-semibold border ${order.orderStatus === "completed" ? "bg-green-50 text-green-700 border-green-200" : "bg-red-50 text-red-600 border-red-200"}`}>
                         {order.orderStatus}

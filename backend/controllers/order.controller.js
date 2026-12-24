@@ -11,8 +11,13 @@ export const createOrder = async (req, res) => {
     customerName,
     items,
     discount = 0,
+    discountType = "flat",
+    discountValue,
     tax = 0,
+    taxType = "flat",
+    taxValue,
     paymentMethod,
+    paymentDetail = "",
   } = req.body;
 
   // Validate Duplicate Products
@@ -94,11 +99,17 @@ export const createOrder = async (req, res) => {
       });
     }
 
-    // Calculate Grand Total
-    const grandTotal = subtotal - discount + tax;
-    if (grandTotal < 0) {
-      throw "Invalid grand total.";
-    }
+    const round2 = (n) => Math.round(Number(n || 0) * 100) / 100;
+    const rawDiscount = Math.max(0, Number(discountValue ?? discount) || 0);
+    const dVal = discountType === "percent" ? Math.min(rawDiscount, 100) : rawDiscount;
+    const discountAmount = Math.min(
+      subtotal,
+      round2(discountType === "percent" ? (subtotal * dVal) / 100 : dVal),
+    );
+    const taxable = Math.max(0, subtotal - discountAmount);
+    const tVal = Math.max(0, Number(taxValue ?? tax) || 0);
+    const taxAmount = round2(taxType === "percent" ? (taxable * tVal) / 100 : tVal);
+    const grandTotal = Math.max(0, round2(taxable + taxAmount));
 
     // Create Order
     const order = await Order.create(
@@ -120,10 +131,15 @@ export const createOrder = async (req, res) => {
           customerName,
           items: orderItems,
           subtotal,
-          discount,
-          tax,
+          discount: discountAmount,
+          discountType,
+          discountValue: dVal,
+          tax: taxAmount,
+          taxType,
+          taxValue: tVal,
           grandTotal,
           paymentMethod,
+          paymentDetail: paymentMethod === "cash" ? "" : paymentDetail,
         },
       ],
       { session },

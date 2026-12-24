@@ -24,8 +24,11 @@ const CreateOrder = () => {
   const [cartItems, setCartItems] = useState([]);
   const [customerName, setCustomerName] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("cash");
-  const [discount, setDiscount] = useState(0);
-  const [tax, setTax] = useState(0);
+  const [paymentDetail, setPaymentDetail] = useState("");
+  const [discountType, setDiscountType] = useState("flat");
+  const [discountValue, setDiscountValue] = useState("");
+  const [taxType, setTaxType] = useState("flat");
+  const [taxValue, setTaxValue] = useState("");
   const [createdOrder, setCreatedOrder] = useState(null);
 
   useEffect(() => {
@@ -60,7 +63,7 @@ const CreateOrder = () => {
         if (existing.qty >= product.stock) { toast.error(`Only ${product.stock} in stock.`); return prev; }
         return prev.map((i) => (i._id === product._id ? { ...i, qty: i.qty + 1 } : i));
       }
-      return [...prev, { ...product, qty: 1 }];
+      return [...prev, { ...product, qty: 1, qtyInput: "1" }];
     });
   };
 
@@ -71,18 +74,57 @@ const CreateOrder = () => {
           if (i._id !== id) return i;
           const next = i.qty + delta;
           if (delta > 0 && next > i.stock) { toast.error(`Only ${i.stock} in stock.`); return i; }
-          return { ...i, qty: next };
+          return { ...i, qty: next, qtyInput: String(next) };
         })
         .filter((i) => i.qty > 0)
     );
   };
 
+  const setItemQty = (id, raw) => {
+    if (!/^\d*$/.test(raw)) return;
+    setCartItems((prev) =>
+      prev.map((i) => {
+        if (i._id !== id) return i;
+        if (raw === "") return { ...i, qtyInput: "" };
+        const parsed = parseInt(raw, 10);
+        const next = Math.max(1, Math.min(parsed, i.stock));
+        return { ...i, qty: next, qtyInput: raw };
+      }),
+    );
+  };
+
+  const normalizeItemQty = (id) => {
+    setCartItems((prev) =>
+      prev.map((i) => {
+        if (i._id !== id) return i;
+        const parsed = parseInt(i.qtyInput, 10);
+        if (!Number.isNaN(parsed) && parsed > i.stock) {
+          toast.error(`Only ${i.stock} in stock.`);
+        }
+        return { ...i, qty: i.qty, qtyInput: String(i.qty) };
+      }),
+    );
+  };
+
+  const handlePaymentMethodChange = (method) => {
+    setPaymentMethod(method);
+    setPaymentDetail("");
+  };
+
   const removeItem = (id) => setCartItems((prev) => prev.filter((i) => i._id !== id));
 
-  const subtotal = cartItems.reduce((s, i) => s + Number(i.sellingPrice) * i.qty, 0);
-  const discountNum = Math.max(0, Number(discount) || 0);
-  const taxNum = Math.max(0, Number(tax) || 0);
-  const total = Math.max(0, subtotal - discountNum + taxNum);
+  const round2 = (n) => Math.round(Number(n || 0) * 100) / 100;
+  const subtotal = round2(cartItems.reduce((s, i) => s + Number(i.sellingPrice) * i.qty, 0));
+  const rawDiscount = Math.max(0, Number(discountValue) || 0);
+  const discountVal = discountType === "percent" ? Math.min(rawDiscount, 100) : rawDiscount;
+  const discountAmount = Math.min(
+    subtotal,
+    round2(discountType === "percent" ? (subtotal * discountVal) / 100 : discountVal),
+  );
+  const taxable = Math.max(0, round2(subtotal - discountAmount));
+  const taxVal = Math.max(0, Number(taxValue) || 0);
+  const taxAmount = round2(taxType === "percent" ? (taxable * taxVal) / 100 : taxVal);
+  const total = Math.max(0, round2(taxable + taxAmount));
   const totalQty = cartItems.reduce((s, i) => s + i.qty, 0);
 
   const handleCreateOrder = async () => {
@@ -92,8 +134,13 @@ const CreateOrder = () => {
       const payload = {
         customerName: customerName.trim() || undefined,
         paymentMethod,
-        discount: discountNum,
-        tax: taxNum,
+        paymentDetail: paymentMethod === "cash" ? "" : paymentDetail.trim(),
+        discount: discountAmount,
+        discountType,
+        discountValue: discountVal,
+        tax: taxAmount,
+        taxType,
+        taxValue: taxVal,
         items: cartItems.map((i) => ({ productId: i._id, quantity: i.qty })),
       };
       const res = await createOrderRequest(payload);
@@ -116,7 +163,7 @@ const CreateOrder = () => {
         <p className="text-gray-500">Order {createdOrder.orderNumber} created for {createdOrder.customerName}.</p>
         <p className="text-sm text-gray-500">Total: {fmt(createdOrder.grandTotal)}</p>
         <div className="flex gap-3 mt-2">
-          <button onClick={() => { setCartItems([]); setCreatedOrder(null); setCustomerName(""); setDiscount(0); setTax(0); }} className="px-5 py-2.5 bg-secondary text-white rounded-lg text-sm font-semibold hover:bg-secondary/90 cursor-pointer">
+          <button onClick={() => { setCartItems([]); setCreatedOrder(null); setCustomerName(""); setPaymentMethod("cash"); setPaymentDetail(""); setDiscountType("flat"); setDiscountValue(""); setTaxType("flat"); setTaxValue(""); }} className="px-5 py-2.5 bg-secondary text-white rounded-lg text-sm font-semibold hover:bg-secondary/90 cursor-pointer">
             New Order
           </button>
           <button onClick={() => navigate(`${base}/order-receipt`, { state: { order: createdOrder } })} className="px-5 py-2.5 border border-secondary text-secondary rounded-lg text-sm font-medium hover:bg-secondary/5 cursor-pointer">
@@ -195,12 +242,20 @@ const CreateOrder = () => {
           <div className="px-5 pt-4 pb-3 border-b border-gray-100 space-y-2">
             <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Customer Details</p>
             <input value={customerName} onChange={(e) => setCustomerName(e.target.value)} placeholder="Walk-in Customer (optional)" className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm placeholder-gray-400 outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/20" />
-            <select value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)} className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm text-gray-700 outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/20 bg-white">
+            <select value={paymentMethod} onChange={(e) => handlePaymentMethodChange(e.target.value)} className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm text-gray-700 outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/20 bg-white">
               <option value="cash">Cash</option>
               <option value="card">Card</option>
-              <option value="jazzcash">JazzCash</option>
-              <option value="easypaisa">Easypaisa</option>
+              <option value="wallet">Digital Wallet</option>
             </select>
+            {paymentMethod !== "cash" && (
+              <input
+                value={paymentDetail}
+                onChange={(e) => setPaymentDetail(e.target.value)}
+                maxLength={100}
+                placeholder={paymentMethod === "card" ? "Bank / Card name (e.g. UBL, Visa)" : "Wallet name (e.g. Easypaisa, JazzCash)"}
+                className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm placeholder-gray-400 outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/20"
+              />
+            )}
           </div>
 
           <div className="flex-1 px-5 py-3 space-y-3 overflow-y-auto max-h-56">
@@ -226,8 +281,18 @@ const CreateOrder = () => {
                   </div>
                   <div className="flex items-center gap-2">
                     <button onClick={() => changeQty(item._id, -1)} className="w-7 h-7 rounded-lg border border-gray-200 flex items-center justify-center hover:bg-gray-50 cursor-pointer"><Minus className="w-3 h-3 text-gray-500" /></button>
-                    <span className="w-6 text-center text-sm font-semibold text-primary">{item.qty}</span>
+                    <input
+                      type="number"
+                      inputMode="numeric"
+                      min="1"
+                      max={item.stock}
+                      value={item.qtyInput ?? String(item.qty)}
+                      onChange={(e) => setItemQty(item._id, e.target.value)}
+                      onBlur={() => normalizeItemQty(item._id)}
+                      className="w-14 h-7 text-center text-sm font-semibold text-primary rounded-lg border border-gray-200 outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/20"
+                    />
                     <button onClick={() => changeQty(item._id, 1)} className="w-7 h-7 rounded-lg border border-gray-200 flex items-center justify-center hover:bg-gray-50 cursor-pointer"><Plus className="w-3 h-3 text-gray-500" /></button>
+                    <span className="ml-auto text-[10px] text-gray-400">Max {item.stock}</span>
                   </div>
                 </div>
               ))
@@ -236,13 +301,31 @@ const CreateOrder = () => {
 
           <div className="px-5 py-4 border-t border-gray-100 space-y-2">
             <div className="flex justify-between text-sm text-gray-500"><span>Subtotal ({totalQty} {totalQty === 1 ? "item" : "items"})</span><span>{fmt(subtotal)}</span></div>
-            <div className="flex items-center justify-between gap-3 text-sm text-gray-500">
-              <span>Discount</span>
-              <input type="number" min="0" value={discount} onChange={(e) => setDiscount(e.target.value)} className="w-24 px-2 py-1 rounded border border-gray-200 text-right text-sm text-gray-700 outline-none focus:border-secondary" />
+            <div className="space-y-1">
+              <div className="flex items-center justify-between gap-2 text-sm text-gray-500">
+                <span>Discount</span>
+                <div className="flex items-center gap-1.5">
+                  <select value={discountType} onChange={(e) => setDiscountType(e.target.value)} className="px-1.5 py-1 rounded border border-gray-200 text-xs text-gray-700 outline-none focus:border-secondary bg-white">
+                    <option value="flat">Rs</option>
+                    <option value="percent">%</option>
+                  </select>
+                  <input type="number" min="0" max={discountType === "percent" ? 100 : undefined} value={discountValue} onChange={(e) => setDiscountValue(e.target.value)} placeholder="0" className="w-20 px-2 py-1 rounded border border-gray-200 text-right text-sm text-gray-700 outline-none focus:border-secondary" />
+                </div>
+              </div>
+              {discountAmount > 0 && <p className="text-right text-xs text-secondary">Applied: -{fmt(discountAmount)}</p>}
             </div>
-            <div className="flex items-center justify-between gap-3 text-sm text-gray-500">
-              <span>Tax</span>
-              <input type="number" min="0" value={tax} onChange={(e) => setTax(e.target.value)} className="w-24 px-2 py-1 rounded border border-gray-200 text-right text-sm text-gray-700 outline-none focus:border-secondary" />
+            <div className="space-y-1">
+              <div className="flex items-center justify-between gap-2 text-sm text-gray-500">
+                <span>Tax</span>
+                <div className="flex items-center gap-1.5">
+                  <select value={taxType} onChange={(e) => setTaxType(e.target.value)} className="px-1.5 py-1 rounded border border-gray-200 text-xs text-gray-700 outline-none focus:border-secondary bg-white">
+                    <option value="flat">Rs</option>
+                    <option value="percent">%</option>
+                  </select>
+                  <input type="number" min="0" value={taxValue} onChange={(e) => setTaxValue(e.target.value)} placeholder="0" className="w-20 px-2 py-1 rounded border border-gray-200 text-right text-sm text-gray-700 outline-none focus:border-secondary" />
+                </div>
+              </div>
+              {taxAmount > 0 && <p className="text-right text-xs text-secondary">Applied: +{fmt(taxAmount)}</p>}
             </div>
             <div className="flex justify-between text-base font-bold text-primary pt-2 border-t border-gray-100"><span>Total</span><span className="text-xl">{fmt(total)}</span></div>
           </div>

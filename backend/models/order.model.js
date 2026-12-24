@@ -145,7 +145,31 @@ const orderSchema = new mongoose.Schema(
       min: 0,
     },
 
+    discountType: {
+      type: String,
+      enum: ["flat", "percent"],
+      default: "flat",
+    },
+
+    discountValue: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
     tax: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    taxType: {
+      type: String,
+      enum: ["flat", "percent"],
+      default: "flat",
+    },
+
+    taxValue: {
       type: Number,
       default: 0,
       min: 0,
@@ -159,8 +183,14 @@ const orderSchema = new mongoose.Schema(
 
     paymentMethod: {
       type: String,
-      enum: ["cash", "card", "jazzcash", "easypaisa"],
+      enum: ["cash", "card", "wallet", "jazzcash", "easypaisa"],
       required: true,
+    },
+
+    paymentDetail: {
+      type: String,
+      trim: true,
+      default: "",
     },
 
     paymentStatus: {

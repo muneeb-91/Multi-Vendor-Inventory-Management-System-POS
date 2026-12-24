@@ -5,6 +5,7 @@ import { formatDate } from "../../utils/formatDate.js";
 
 const fmt = (n) => "Rs " + Number(n || 0).toLocaleString("en-PK", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const formatTime = (date) => new Date(date).toLocaleTimeString("en-PK", { hour: "2-digit", minute: "2-digit", hour12: true });
+const paymentLabel = (method) => ({ cash: "Cash", card: "Card", wallet: "Digital Wallet", jazzcash: "JazzCash", easypaisa: "Easypaisa" }[method] || method);
 
 const OrderReceipt = () => {
   const location = useLocation();
@@ -120,10 +121,15 @@ const OrderReceipt = () => {
               <div className="flex justify-end py-5">
                 <div className="w-full max-w-xs space-y-2">
                   <div className="flex justify-between text-sm text-gray-500"><span>Subtotal</span><span>{fmt(order.subtotal)}</span></div>
-                  <div className="flex justify-between text-sm text-gray-500"><span>Discount</span><span>-{fmt(order.discount || 0)}</span></div>
-                  <div className="flex justify-between text-sm text-gray-500"><span>Tax</span><span>{fmt(order.tax || 0)}</span></div>
+                  <div className="flex justify-between text-sm text-gray-500"><span>Discount{order.discountType === "percent" && order.discountValue ? ` (${order.discountValue}%)` : ""}</span><span>-{fmt(order.discount || 0)}</span></div>
+                  <div className="flex justify-between text-sm text-gray-500"><span>Tax{order.taxType === "percent" && order.taxValue ? ` (${order.taxValue}%)` : ""}</span><span>{fmt(order.tax || 0)}</span></div>
                   <div className="flex justify-between text-base font-bold text-primary border-t border-gray-100 pt-2"><span>Grand Total</span><span className="text-lg">{fmt(order.grandTotal)}</span></div>
                 </div>
+              </div>
+
+              <div className="flex justify-between text-xs text-gray-400 pt-3 border-t border-gray-100">
+                <span>Payment</span>
+                <span>{paymentLabel(order.paymentMethod)}{order.paymentDetail ? ` (${order.paymentDetail})` : ""}</span>
               </div>
 
               <div className="pt-5 text-center space-y-1">

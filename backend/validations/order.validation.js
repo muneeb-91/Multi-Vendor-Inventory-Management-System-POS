@@ -13,9 +13,14 @@ export const createOrderSchema = joi.object({
     .min(1)
     .required(),
   discount: joi.number().min(0),
+  discountType: joi.string().valid("flat", "percent").default("flat"),
+  discountValue: joi.number().min(0),
   tax: joi.number().min(0),
+  taxType: joi.string().valid("flat", "percent").default("flat"),
+  taxValue: joi.number().min(0),
   paymentMethod: joi
     .string()
-    .valid("cash", "card", "jazzcash", "easypaisa")
+    .valid("cash", "card", "wallet")
     .required(),
+  paymentDetail: joi.string().trim().max(100).allow(""),
 });
