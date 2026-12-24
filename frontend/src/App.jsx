@@ -47,6 +47,8 @@ import ManagerDashboard from "./pages/manager/ManagerDashboard";
 import ManagerManageProducts from "./pages/manager/ManagerManageProducts";
 import ManagerStockAlerts from "./pages/manager/ManagerStockAlerts.jsx";
 import ManagerMyActivity from "./pages/manager/ManagerMyActivity.jsx";
+import ManagerCategories from "./pages/manager/ManagerCategories.jsx";
+import ManagerSuppliers from "./pages/manager/ManagerSuppliers.jsx";
 import AddCategory from "./pages/vendor/AddCategory.jsx";
 import AddSupplier from "./pages/vendor/AddSupplier.jsx";
 import AddManager from "./pages/vendor/AddManager.jsx";
@@ -184,6 +186,8 @@ function App() {
           <Route index element={<ManagerDashboard />} />
           <Route path="products" element={<ManagerManageProducts />} />
           <Route path="products/:id" element={<ProductDetails />} />
+          <Route path="categories" element={<ManagerCategories />} />
+          <Route path="suppliers" element={<ManagerSuppliers />} />
           <Route path="stock-alerts" element={<ManagerStockAlerts />} />
           <Route path="orders" element={<OrdersHistory />} />
           <Route path="create-order" element={<CreateOrder />} />

@@ -336,6 +336,8 @@ export const vendorSettingsMenu = [
 export const managerNavItems = [
   { label: "Dashboard", icon: LayoutDashboard, to: "/manager" },
   { label: "Products", icon: Package, to: "/manager/products" },
+  { label: "Categories", icon: Tag, to: "/manager/categories" },
+  { label: "Suppliers", icon: Truck, to: "/manager/suppliers" },
   { label: "Stock Alerts", icon: AlertTriangle, to: "/manager/stock-alerts" },
   { label: "Orders", icon: ShoppingCart, to: "/manager/orders" },
   { label: "My Activity", icon: User, to: "/manager/my-activity" },

@@ -29,6 +29,7 @@ import {
 } from "../../features/supplier/supplierAPI";
 
 import Pagination from "../../components/shared/Pagination";
+import { getProductsRequest } from "../../features/product/productAPI.js";
 
 const Suppliers = () => {
   const { globalSearch = "" } = useOutletContext() || {};
@@ -37,6 +38,7 @@ const Suppliers = () => {
   const [status, setStatus] = useState("all");
   const [openMenu, setOpenMenu] = useState(null);
   const [editingSupplier, setEditingSupplier] = useState(null);
+  const [products, setProducts] = useState([]);
 
   const { suppliers, pagination } = useSelector(
     (state) => state.suppliers,
@@ -89,6 +91,21 @@ const Suppliers = () => {
       toast.error(error.response?.data?.error || "Something went wrong.");
     }
   };
+
+  useEffect(() => {
+    const loadProducts = async () => {
+      try {
+        const res = await getProductsRequest();
+        setProducts(res.products || []);
+      } catch (error) {
+        toast.error(error.response?.data?.error || "Failed to load products.");
+      }
+    };
+    loadProducts();
+  }, []);
+
+  const productCount = (id) =>
+    products.filter((p) => String(p.supplierId?._id || p.supplierId) === String(id)).length;
 
   useEffect(() => {
     const id = setTimeout(() => setCurrentPage(1), 0);
@@ -208,6 +225,7 @@ const Suppliers = () => {
                   <th className="px-5 py-3 font-medium hidden lg:table-cell">
                     Address
                   </th>
+                  <th className="px-5 py-3 font-medium text-right">Products</th>
                   <th className="px-5 py-3 font-medium">Status</th>
                   <th className="px-5 py-3 font-medium text-right">Actions</th>
                 </tr>
@@ -254,6 +272,11 @@ const Suppliers = () => {
                           <MapPin className="w-3 h-3 text-gray-400 shrink-0" />
                           {supplier?.address}
                         </div>
+                      </td>
+
+                      {/* Products */}
+                      <td className="px-5 py-4 text-right font-semibold text-primary">
+                        {productCount(supplier?._id)}
                       </td>
 
                       {/* Status */}
@@ -329,7 +352,7 @@ const Suppliers = () => {
 
                 {suppliers?.length === 0 && (
                   <tr>
-                    <td colSpan={5} className="px-5 py-14 text-center">
+                    <td colSpan={6} className="px-5 py-14 text-center">
                       <div className="flex flex-col items-center gap-2 text-gray-400">
                         <Building2 className="w-8 h-8 text-gray-200" />
                         <p className="text-sm">No suppliers found.</p>

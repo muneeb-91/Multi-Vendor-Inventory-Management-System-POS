@@ -31,7 +31,7 @@ router.post(
 router.get(
     "/suppliers",
     verifyToken,
-    authorizeRoles("vendor"),
+    authorizeRoles("vendor", "manager"),
     getSuppliers
 );
 

@@ -31,7 +31,7 @@ router.post(
 router.get(
     "/categories", 
     verifyToken, 
-    authorizeRoles("vendor"), 
+    authorizeRoles("vendor", "manager"), 
     getCategories
 );
 

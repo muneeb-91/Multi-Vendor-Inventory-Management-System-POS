@@ -27,13 +27,18 @@ import { Link, useOutletContext } from "react-router-dom";
 import Pagination from "../../components/shared/Pagination.jsx";
 import { toast } from "react-toastify";
 import EditCategoryModal from "../../modals/EditCategoryModal.jsx";
+import { getProductsRequest } from "../../features/product/productAPI.js";
 
 const Categories = () => {
-  const [page, setPage] = useState(1);
+  const [pageState, setPageState] = useState({ key: "", page: 1 });
   const { globalSearch = "" } = useOutletContext() || {};
   const [status, setStatus] = useState("all");
+  const queryKey = `${globalSearch}|${status}`;
+  const page = pageState.key === queryKey ? pageState.page : 1;
+  const setPage = (next) => setPageState({ key: queryKey, page: next });
   const [openMenu, setOpenMenu] = useState(null);
   const [editingCategory, setEditingCategory] = useState(null);
+  const [products, setProducts] = useState([]);
   const dispatch = useDispatch();
 
   const { categories, pagination, fetchcategoriesLoading } = useSelector(
@@ -78,9 +83,22 @@ const Categories = () => {
     }
   };
 
-  // fetching categories and setting states through redux toolkit
-  useEffect(() => { setPage(1); }, [globalSearch, status]);
+  useEffect(() => {
+    const loadProducts = async () => {
+      try {
+        const res = await getProductsRequest();
+        setProducts(res.products || []);
+      } catch (error) {
+        toast.error(error.response?.data?.error || "Failed to load products.");
+      }
+    };
+    loadProducts();
+  }, []);
 
+  const productCount = (id) =>
+    products.filter((p) => String(p.categoryId?._id || p.categoryId) === String(id)).length;
+
+  // fetching categories and setting states through redux toolkit
   useEffect(() => {
     const getCategories = async () => {
       try {
@@ -150,6 +168,7 @@ const Categories = () => {
                 <th className="px-5 py-3 font-medium hidden md:table-cell">
                   Description
                 </th>
+                <th className="px-5 py-3 font-medium text-right">Products</th>
                 <th className="px-5 py-3 font-medium hidden sm:table-cell">
                   Created Date
                 </th>
@@ -162,7 +181,7 @@ const Categories = () => {
             <tbody>
               {categories?.map((category) => (
                 <tr
-                  key={category?.id}
+                  key={category?._id}
                   className="border-b border-gray-50 hover:bg-gray-50 transition-colors"
                 >
                   {/* Name + letter avatar */}
@@ -182,6 +201,11 @@ const Categories = () => {
                   {/* Description */}
                   <td className="px-5 py-4 text-gray-500 hidden md:table-cell max-w-xs truncate">
                     {category?.description}
+                  </td>
+
+                  {/* Products */}
+                  <td className="px-5 py-4 text-right font-semibold text-primary">
+                    {productCount(category?._id)}
                   </td>
 
                   {/* Date */}
@@ -248,7 +272,7 @@ const Categories = () => {
 
               {fetchcategoriesLoading && (
                 <tr>
-                  <td colSpan={5} className="py-5">
+                  <td colSpan={6} className="py-5">
                     <Loader className={`text-gray-500`} />
                   </td>
                 </tr>
@@ -256,7 +280,7 @@ const Categories = () => {
 
                 {!fetchcategoriesLoading && categories?.length === 0 && (
                   <tr>
-                    <td colSpan={5} className="px-5 py-14 text-center">
+                    <td colSpan={6} className="px-5 py-14 text-center">
                       <div className="flex flex-col items-center gap-2 text-gray-400">
                         <Tag className="w-8 h-8 text-gray-200" />
                         <p className="text-sm">No Categories found.</p>
