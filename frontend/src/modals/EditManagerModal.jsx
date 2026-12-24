@@ -9,6 +9,7 @@ import {
   Lock,
   Eye,
   EyeOff,
+  Copy,
 } from "lucide-react";
 import { useDispatch } from "react-redux";
 import { toast } from "react-toastify";
@@ -84,7 +85,6 @@ const EditManagerModal = ({ manager, onClose }) => {
   });
   const [errors, setErrors] = useState({});
   const [revealedPassword, setRevealedPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
   const [showVerifyModal, setShowVerifyModal] = useState(false);
   const [showForgotFlow, setShowForgotFlow] = useState(false);
   const dispatch = useDispatch();
@@ -92,12 +92,20 @@ const EditManagerModal = ({ manager, onClose }) => {
   const handleVerifiedVendorPassword = async (vendorPassword) => {
     const res = await revealManagerPasswordRequest(manager._id, vendorPassword);
     setRevealedPassword(res.password);
-    setShowPassword(true);
     setShowVerifyModal(false);
     if (res.rotated) {
       toast.warning(res.message);
     } else {
       toast.success("Manager password revealed.");
+    }
+  };
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(revealedPassword);
+      toast.success("Password copied.");
+    } catch {
+      toast.error("Unable to copy password.");
     }
   };
 
@@ -200,39 +208,39 @@ const EditManagerModal = ({ manager, onClose }) => {
             <label className="block text-sm font-medium text-primary mb-1.5">
               Manager Password
             </label>
-            <div className="relative">
-              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
-              <input
-                type={showPassword ? "text" : "password"}
-                value={revealedPassword || "••••••••"}
-                readOnly
-                className="w-full pl-9 pr-28 py-2.5 border border-gray-200 rounded-lg text-sm text-primary bg-gray-50 outline-none"
-              />
+            <div className="flex items-center gap-2 min-h-[42px] px-3 py-2 border border-gray-200 rounded-lg bg-gray-50">
+              <Lock className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+              <span
+                className={`flex-1 text-sm font-mono break-all ${
+                  revealedPassword ? "text-primary select-all" : "text-gray-400"
+                }`}
+              >
+                {revealedPassword || "Click Show Password to reveal"}
+              </span>
               {revealedPassword ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (showPassword) {
-                      setShowPassword(false);
-                      setRevealedPassword("");
-                    } else {
-                      setShowPassword(true);
-                    }
-                  }}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1 text-xs font-medium text-secondary hover:text-secondary/80 cursor-pointer"
-                >
-                  {showPassword ? (
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    onClick={handleCopy}
+                    title="Copy password"
+                    className="p-1.5 rounded-md text-gray-500 hover:bg-gray-200 cursor-pointer"
+                  >
+                    <Copy className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRevealedPassword("")}
+                    className="flex items-center gap-1 px-2 py-1 text-xs font-medium text-secondary hover:bg-secondary/10 rounded-md cursor-pointer"
+                  >
                     <EyeOff className="w-3.5 h-3.5" />
-                  ) : (
-                    <Eye className="w-3.5 h-3.5" />
-                  )}
-                  {showPassword ? "Hide" : "Show"}
-                </button>
+                    Hide
+                  </button>
+                </div>
               ) : (
                 <button
                   type="button"
                   onClick={() => setShowVerifyModal(true)}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1 px-2 py-1 text-xs font-medium text-secondary hover:bg-secondary/10 rounded-md cursor-pointer"
+                  className="flex items-center gap-1 px-2 py-1 text-xs font-medium text-secondary hover:bg-secondary/10 rounded-md cursor-pointer shrink-0"
                 >
                   <Eye className="w-3.5 h-3.5" />
                   Show Password

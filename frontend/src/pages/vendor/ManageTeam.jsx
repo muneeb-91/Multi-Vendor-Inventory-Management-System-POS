@@ -310,15 +310,6 @@ const ManageTeam = () => {
                                 Edit
                               </button>
                               <button
-                                onClick={() => {
-                                  setForgotManager(manager);
-                                  setOpenMenu(null);
-                                }}
-                                className="w-full text-left px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
-                              >
-                                Forgot Password
-                              </button>
-                              <button
                                 onClick={() => handleToggleStatus(manager._id)}
                                 className={`w-full text-left px-3 py-2 text-sm transition-colors ${
                                   manager.status === "active"
