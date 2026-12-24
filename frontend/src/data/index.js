@@ -338,13 +338,11 @@ export const managerNavItems = [
   { label: "Products", icon: Package, to: "/manager/products" },
   { label: "Stock Alerts", icon: AlertTriangle, to: "/manager/stock-alerts" },
   { label: "Orders", icon: ShoppingCart, to: "/manager/orders" },
-  { label: "Create Order", icon: ClipboardList, to: "/manager/create-order" },
   { label: "My Activity", icon: User, to: "/manager/my-activity" },
 ];
 
 export const MANAGER_NO_SEARCHBAR_ROUTES = [
   "/manager",
-  "/manager/create-order",
   "/manager/my-activity",
   "/manager/order-receipt",
 ];

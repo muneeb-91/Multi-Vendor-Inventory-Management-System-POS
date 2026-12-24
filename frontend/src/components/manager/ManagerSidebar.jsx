@@ -38,6 +38,18 @@ const ManagerSidebar = () => {
         <p className="text-gray-400 text-xs">Manager Panel</p>
       </div>
 
+      <div className="px-3 pt-4">
+        <NavLink
+          to="/manager/create-order"
+          className="flex items-center justify-center gap-2 w-full border border-secondary hover:bg-white hover:text-primary text-white text-sm font-semibold py-2.5 rounded-lg transition-colors duration-300 cursor-pointer"
+        >
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+          Create Order
+        </NavLink>
+      </div>
+
       <nav className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
         {managerNavItems.map(({ label, icon: Icon, to }) => (
           <NavLink
