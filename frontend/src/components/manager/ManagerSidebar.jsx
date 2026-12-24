@@ -1,5 +1,5 @@
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { Store, LogOut } from "lucide-react";
+import { Store, LifeBuoy, LogOut } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import { managerNavItems } from "../../data";
@@ -69,8 +69,15 @@ const ManagerSidebar = () => {
           </div>
         </div>
         <button
+          type="button"
+          className="flex items-center gap-3 px-3 py-2 mt-2 rounded-lg text-sm font-medium w-full text-gray-400 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
+        >
+          <LifeBuoy className="w-4 h-4 shrink-0" />
+          Support
+        </button>
+        <button
           onClick={handleLogout}
-          className="flex items-center gap-3 px-3 py-2 mt-2 rounded-lg text-sm font-medium w-full text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-colors cursor-pointer"
+          className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium w-full text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-colors cursor-pointer"
         >
           <LogOut className="w-4 h-4 shrink-0" />
           Logout

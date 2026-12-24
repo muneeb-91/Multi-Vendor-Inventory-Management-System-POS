@@ -16,5 +16,15 @@ export const addManagerSchema = joi.object({
 });
 
 export const updateManagerSchema = joi.object({
-    ...managerSchema,
+  ...managerSchema,
 }).min(1);
+
+export const revealManagerPasswordSchema = joi.object({
+  vendorPassword: joi.string().required(),
+});
+
+export const resetManagerPasswordSchema = joi.object({
+  vendorPassword: joi.string().required(),
+  newPassword: joi.string().min(8).max(64).required(),
+  confirmPassword: joi.string().valid(joi.ref("newPassword")).required(),
+});

@@ -11,6 +11,7 @@ import {
 } from "../../data";
 import Pagination from "../../components/shared/Pagination";
 import EditManagerModal from "../../modals/EditManagerModal";
+import ForgotManagerPasswordFlow from "../../modals/ForgotManagerPasswordFlow.jsx";
 import {
   fetchManagersStart,
   fetchManagersSuccess,
@@ -67,6 +68,7 @@ const ManageTeam = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [openMenu, setOpenMenu] = useState(null);
   const [editingManager, setEditingManager] = useState(null);
+  const [forgotManager, setForgotManager] = useState(null);
 
   useEffect(() => {
     const load = async () => {
@@ -308,6 +310,15 @@ const ManageTeam = () => {
                                 Edit
                               </button>
                               <button
+                                onClick={() => {
+                                  setForgotManager(manager);
+                                  setOpenMenu(null);
+                                }}
+                                className="w-full text-left px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                              >
+                                Forgot Password
+                              </button>
+                              <button
                                 onClick={() => handleToggleStatus(manager._id)}
                                 className={`w-full text-left px-3 py-2 text-sm transition-colors ${
                                   manager.status === "active"
@@ -362,6 +373,13 @@ const ManageTeam = () => {
         <EditManagerModal
           manager={editingManager}
           onClose={() => setEditingManager(null)}
+        />
+      )}
+
+      {forgotManager && (
+        <ForgotManagerPasswordFlow
+          manager={forgotManager}
+          onClose={() => setForgotManager(null)}
         />
       )}
     </div>

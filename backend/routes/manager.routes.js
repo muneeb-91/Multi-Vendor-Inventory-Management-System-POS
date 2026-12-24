@@ -7,12 +7,17 @@ import {
   toggleManagerStatus,
   updateManager,
   deleteManager,
+  verifyVendorPassword,
+  revealManagerPassword,
+  resetManagerPassword,
 } from "../controllers/manager.controller.js";
 
 // validation imports
 import {
   addManagerSchema,
   updateManagerSchema,
+  revealManagerPasswordSchema,
+  resetManagerPasswordSchema,
 } from "../validations/manager.validation.js";
 
 // middleware imports
@@ -57,6 +62,30 @@ router.delete(
   verifyToken,
   authorizeRoles("vendor"),
   deleteManager,
+);
+
+router.post(
+  "/managers/verify-vendor-password",
+  verifyToken,
+  authorizeRoles("vendor"),
+  validate(revealManagerPasswordSchema),
+  verifyVendorPassword,
+);
+
+router.post(
+  "/managers/:id/reveal-password",
+  verifyToken,
+  authorizeRoles("vendor"),
+  validate(revealManagerPasswordSchema),
+  revealManagerPassword,
+);
+
+router.post(
+  "/managers/:id/reset-password",
+  verifyToken,
+  authorizeRoles("vendor"),
+  validate(resetManagerPasswordSchema),
+  resetManagerPassword,
 );
 
 export default router;

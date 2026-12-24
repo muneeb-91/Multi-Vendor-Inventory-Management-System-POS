@@ -32,6 +32,11 @@ const managerSchema = new mongoose.Schema(
       enum: ["active", "suspended"],
       default: "active",
     },
+
+    encryptedPassword: {
+      type: String,
+      default: "",
+    },
   },
   {
     timestamps: true,

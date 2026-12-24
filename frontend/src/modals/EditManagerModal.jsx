@@ -1,5 +1,15 @@
 import { useState } from "react";
-import { X, UserCog, User, Phone, Mail, Save } from "lucide-react";
+import {
+  X,
+  UserCog,
+  User,
+  Phone,
+  Mail,
+  Save,
+  Lock,
+  Eye,
+  EyeOff,
+} from "lucide-react";
 import { useDispatch } from "react-redux";
 import { toast } from "react-toastify";
 
@@ -9,7 +19,12 @@ import {
   updateManagerSuccess,
   updateManagerFailure,
 } from "../features/manager/managerSlice.js";
-import { updateManagerRequest } from "../features/manager/managerAPI.js";
+import {
+  updateManagerRequest,
+  revealManagerPasswordRequest,
+} from "../features/manager/managerAPI.js";
+import VendorPasswordModal from "./VendorPasswordModal.jsx";
+import ForgotManagerPasswordFlow from "./ForgotManagerPasswordFlow.jsx";
 
 const Field = ({
   label,
@@ -68,7 +83,23 @@ const EditManagerModal = ({ manager, onClose }) => {
     email: manager?.userId?.email?.trim() || "",
   });
   const [errors, setErrors] = useState({});
+  const [revealedPassword, setRevealedPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showVerifyModal, setShowVerifyModal] = useState(false);
+  const [showForgotFlow, setShowForgotFlow] = useState(false);
   const dispatch = useDispatch();
+
+  const handleVerifiedVendorPassword = async (vendorPassword) => {
+    const res = await revealManagerPasswordRequest(manager._id, vendorPassword);
+    setRevealedPassword(res.password);
+    setShowPassword(true);
+    setShowVerifyModal(false);
+    if (res.rotated) {
+      toast.warning(res.message);
+    } else {
+      toast.success("Manager password revealed.");
+    }
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -164,6 +195,60 @@ const EditManagerModal = ({ manager, onClose }) => {
               error={errors.email}
             />
           </div>
+
+          <div>
+            <label className="block text-sm font-medium text-primary mb-1.5">
+              Manager Password
+            </label>
+            <div className="relative">
+              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
+              <input
+                type={showPassword ? "text" : "password"}
+                value={revealedPassword || "••••••••"}
+                readOnly
+                className="w-full pl-9 pr-28 py-2.5 border border-gray-200 rounded-lg text-sm text-primary bg-gray-50 outline-none"
+              />
+              {revealedPassword ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (showPassword) {
+                      setShowPassword(false);
+                      setRevealedPassword("");
+                    } else {
+                      setShowPassword(true);
+                    }
+                  }}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1 text-xs font-medium text-secondary hover:text-secondary/80 cursor-pointer"
+                >
+                  {showPassword ? (
+                    <EyeOff className="w-3.5 h-3.5" />
+                  ) : (
+                    <Eye className="w-3.5 h-3.5" />
+                  )}
+                  {showPassword ? "Hide" : "Show"}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setShowVerifyModal(true)}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1 px-2 py-1 text-xs font-medium text-secondary hover:bg-secondary/10 rounded-md cursor-pointer"
+                >
+                  <Eye className="w-3.5 h-3.5" />
+                  Show Password
+                </button>
+              )}
+            </div>
+            <div className="flex justify-end mt-1.5">
+              <button
+                type="button"
+                onClick={() => setShowForgotFlow(true)}
+                className="text-xs font-medium text-secondary hover:underline cursor-pointer"
+              >
+                Forgot Password?
+              </button>
+            </div>
+          </div>
         </div>
 
         {/* Footer */}
@@ -183,6 +268,22 @@ const EditManagerModal = ({ manager, onClose }) => {
           </button>
         </div>
       </div>
+
+      {showVerifyModal && (
+        <VendorPasswordModal
+          title="Verify Vendor Password"
+          description={`Enter your vendor password to view ${manager?.name || "this manager"}'s password.`}
+          onVerified={handleVerifiedVendorPassword}
+          onClose={() => setShowVerifyModal(false)}
+        />
+      )}
+
+      {showForgotFlow && (
+        <ForgotManagerPasswordFlow
+          manager={manager}
+          onClose={() => setShowForgotFlow(false)}
+        />
+      )}
     </div>
   );
 };
