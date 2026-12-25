@@ -2,23 +2,13 @@ import { Router } from "express";
 const router = Router();
 
 // controller imports
-import { registerVendor, getVendorRequests, updateVendorStatus, getVendorProfile, updateVendorProfile, changeVendorPassword } from "../controllers/vendor.controller.js";
-
-// validation imports
-import { vendorRegisterationSchema } from "../validations/vendor.validation.js";
+import { getVendorRequests, updateVendorStatus, getVendorProfile, updateVendorProfile, changeVendorPassword } from "../controllers/vendor.controller.js";
 
 // middleware imports
-import { validate } from "../middlewares/validate.js";
 import { verifyToken } from "../middlewares/verifyToken.js";
 import { authorizeRoles } from "../middlewares/authorizeRoles.js";
 
 // routes
-router.post(
-    "/register-vendor",
-    validate(vendorRegisterationSchema),
-    registerVendor
-);
-
 router.get(
     "/requests",
     verifyToken,

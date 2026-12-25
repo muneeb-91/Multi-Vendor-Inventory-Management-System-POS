@@ -27,7 +27,7 @@ import AccountStatus from "./pages/home/AccountStatus";
 // Admin pages imports
 import SuperAdminDashboard from "./pages/admin/SuperAdminDashboard";
 import VendorRequests from "./pages/admin/VendorRequests";
-import OrdersManagement from "./pages/admin/OrdersManagement";
+
 import VendorsDirectory from "./pages/admin/VendorsDirectory";
 import VendorDetails from "./pages/admin/VendorDetails";
 import SystemAnalytics from "./pages/admin/SystemAnalytics";
@@ -131,8 +131,7 @@ function App() {
           <Route path="vendors" element={<VendorsDirectory />} />
           <Route path="vendors/:id" element={<VendorDetails />} />
           <Route path="vendor-requests" element={<VendorRequests />} />
-          <Route path="orders" element={<OrdersManagement />} />
-          <Route path="reports" element={<SystemAnalytics />} />
+<Route path="reports" element={<SystemAnalytics />} />
           <Route path="settings" element={<SystemSettings />} />
         </Route>
 

@@ -34,7 +34,7 @@ const Home = () => {
         </p>
         <div className="mt-7 flex flex-col sm:flex-row gap-3">
           <Link
-            to="/register?role=manager"
+            to="/vendor-register"
             className="flex items-center justify-center gap-2 bg-secondary hover:bg-secondary/90 text-white font-semibold px-6 py-3 rounded-lg transition-colors"
           >
             Get Started as Vendor <ArrowRight className="w-4 h-4" />

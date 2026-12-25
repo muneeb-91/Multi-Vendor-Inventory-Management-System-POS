@@ -208,7 +208,7 @@ const EditManagerModal = ({ manager, onClose }) => {
             <label className="block text-sm font-medium text-primary mb-1.5">
               Manager Password
             </label>
-            <div className="flex items-center gap-2 min-h-[42px] px-3 py-2 border border-gray-200 rounded-lg bg-gray-50">
+            <div className="flex items-center gap-2 min-h-10.5 px-3 py-2 border border-gray-200 rounded-lg bg-gray-50">
               <Lock className="w-3.5 h-3.5 text-gray-400 shrink-0" />
               <span
                 className={`flex-1 text-sm font-mono break-all ${

@@ -136,7 +136,7 @@ const HomeNavbar = () => {
               Login
             </Link>
             <Link
-              to="/register-vendor"
+              to="/vendor-register"
               className="bg-secondary hover:bg-secondary/90 text-white text-sm font-semibold px-4 py-2 rounded-lg transition-colors"
             >
               Get Started

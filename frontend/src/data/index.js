@@ -142,7 +142,6 @@ export const adminNavItems = [
   { label: "Dashboard", icon: LayoutDashboard, to: "/admin" },
   { label: "Vendors", icon: Users, to: "/admin/vendors" },
   { label: "Vendor Requests", icon: ClipboardList, to: "/admin/vendor-requests" },
-  { label: "Orders", icon: ShoppingCart, to: "/admin/orders" },
   { label: "Reports", icon: BarChart2, to: "/admin/reports" },
   { label: "Settings", icon: Settings, to: "/admin/settings" },
 ];

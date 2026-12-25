@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   Store, CreditCard, TrendingUp, TrendingDown,
-  Package, Users, ShoppingCart, ArrowRight, CheckCircle2, XCircle,
-  DollarSign, Boxes,
+  Package, Users, ShoppingCart, CheckCircle2, XCircle,
+  DollarSign, Boxes, CalendarRange,
 } from "lucide-react";
 import {
   ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid,
@@ -12,13 +12,21 @@ import {
 import { toast } from "react-toastify";
 import Loader from "../../components/shared/Loader.jsx";
 import { formatDate } from "../../utils/formatDate";
-import { getAdminDashboardRequest } from "../../features/admin/adminAPI.js";
+import { getAdminDashboardRequest, getAdminAnalyticsRequest } from "../../features/admin/adminAPI.js";
 import { updateVendorStatusRequest } from "../../features/vendor/vendorAPI.js";
 
 const fmt = (n) => "Rs " + Number(n || 0).toLocaleString("en-PK", { maximumFractionDigits: 0 });
 const fmt2 = (n) => "Rs " + Number(n || 0).toLocaleString("en-PK", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const COLORS = ["#10B981", "#6366F1", "#F59E0B", "#EF4444", "#06B6D4", "#8B5CF6"];
 const STATUS_COLORS = { completed: "#10B981", cancelled: "#EF4444", pending: "#F59E0B" };
+
+const toISO = (d) => d.toISOString().slice(0, 10);
+const presetRange = (days) => {
+  const to = new Date();
+  const from = new Date();
+  from.setDate(to.getDate() - (days - 1));
+  return { from: toISO(from), to: toISO(to) };
+};
 
 const Stat = ({ label, value, hint, icon: Icon, iconBg, iconColor, trend }) => (
   <div className="bg-white border border-gray-100 rounded-xl p-5">
@@ -41,27 +49,43 @@ const Stat = ({ label, value, hint, icon: Icon, iconBg, iconColor, trend }) => (
 
 const SuperAdminDashboard = () => {
   const [dashboard, setDashboard] = useState(null);
+  const [analytics, setAnalytics] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [rangeLoading, setRangeLoading] = useState(false);
   const [actionId, setActionId] = useState(null);
+  const [preset, setPreset] = useState("30");
+  const [from, setFrom] = useState(presetRange(30).from);
+  const [to, setTo] = useState(presetRange(30).to);
 
-  const load = async () => {
+  const load = async (range = { from, to }) => {
     try {
-      setLoading(true);
-      const res = await getAdminDashboardRequest();
-      setDashboard(res.dashboard);
+      setRangeLoading(true);
+      const [dashRes, anaRes] = await Promise.all([
+        getAdminDashboardRequest(),
+        getAdminAnalyticsRequest(range),
+      ]);
+      setDashboard(dashRes.dashboard);
+      setAnalytics(anaRes.analytics);
     } catch (error) {
       toast.error(error?.response?.data?.error || "Failed to load dashboard.");
     } finally {
       setLoading(false);
+      setRangeLoading(false);
     }
   };
 
   useEffect(() => {
     let active = true;
+    const init = presetRange(30);
     (async () => {
       try {
-        const res = await getAdminDashboardRequest();
-        if (active) setDashboard(res.dashboard);
+        const [dashRes, anaRes] = await Promise.all([
+          getAdminDashboardRequest(),
+          getAdminAnalyticsRequest(init),
+        ]);
+        if (!active) return;
+        setDashboard(dashRes.dashboard);
+        setAnalytics(anaRes.analytics);
       } catch (error) {
         if (active) toast.error(error?.response?.data?.error || "Failed to load dashboard.");
       } finally {
@@ -71,12 +95,27 @@ const SuperAdminDashboard = () => {
     return () => { active = false; };
   }, []);
 
+  const applyPreset = (days) => {
+    const r = presetRange(days);
+    setPreset(String(days));
+    setFrom(r.from);
+    setTo(r.to);
+    load(r);
+  };
+
+  const applyCustom = () => {
+    if (!from || !to) return toast.error("Select both From and To dates.");
+    if (from > to) return toast.error("From date cannot be after To date.");
+    setPreset("custom");
+    load({ from, to });
+  };
+
   const handleVendorStatus = async (id, status) => {
     try {
       setActionId(id + status);
       await updateVendorStatusRequest(id, status);
       toast.success(`Vendor ${status} successfully.`);
-      await load();
+      await load({ from, to });
     } catch (error) {
       toast.error(error?.response?.data?.error || "Action failed.");
     } finally {
@@ -85,53 +124,79 @@ const SuperAdminDashboard = () => {
   };
 
   const t = dashboard?.totals || {};
+  const a = analytics?.totals || {};
   const topVendorBars = useMemo(() => (dashboard?.topVendors || []).map((v) => ({
-    name: (v.shopName || "Unknown").length > 12 ? (v.shopName || "Unknown").slice(0, 12) + "" : (v.shopName || "Unknown"),
+    name: (v.shopName || "Unknown").length > 12 ? (v.shopName || "Unknown").slice(0, 12) + "…" : (v.shopName || "Unknown"),
     revenue: v.revenue || 0,
     orders: v.orders || 0,
   })), [dashboard]);
+
+  const salesSeries = analytics?.dailySales || dashboard?.dailySales || [];
 
   if (loading) return <div className="py-16"><Loader className="text-gray-500" /></div>;
   if (!dashboard) return <div className="text-sm text-gray-400 py-10 text-center">No dashboard data.</div>;
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div className="flex flex-col xl:flex-row xl:items-end xl:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-primary">Admin Overview</h1>
-          <p className="text-sm text-gray-500 mt-0.5">Live platform metrics across all vendors and orders.</p>
+          <p className="text-sm text-gray-500 mt-0.5">Platform metrics across all vendors for the selected period.</p>
         </div>
-        <div className="flex items-center gap-2 text-xs text-gray-500 bg-white border border-gray-100 rounded-lg px-3 py-2">
-          <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
-          Live data · {formatDate(new Date())}
+        <div className="bg-white border border-gray-100 rounded-xl p-3 flex flex-col sm:flex-row sm:items-end gap-3">
+          <div className="flex items-center gap-2">
+            {["7", "30", "90"].map((d) => (
+              <button key={d} onClick={() => applyPreset(Number(d))}
+                className={`px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${preset === d ? "bg-secondary text-white" : "bg-gray-50 text-gray-600 hover:bg-gray-100"}`}>
+                {d}D
+              </button>
+            ))}
+          </div>
+          <div className="flex items-end gap-2">
+            <label className="block">
+              <span className="text-[11px] text-gray-400 font-medium">From</span>
+              <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="mt-1 block border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-700 bg-white" />
+            </label>
+            <label className="block">
+              <span className="text-[11px] text-gray-400 font-medium">To</span>
+              <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="mt-1 block border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-700 bg-white" />
+            </label>
+            <button onClick={applyCustom} className="px-4 py-2 rounded-lg bg-primary text-white text-sm font-semibold hover:bg-primary/90 cursor-pointer">Apply</button>
+          </div>
         </div>
       </div>
 
+      <div className="flex items-center gap-2 text-xs text-gray-500">
+        <CalendarRange className="w-4 h-4 text-secondary" />
+        <span>Showing data: <span className="font-semibold text-primary">{formatDate(from)} - {formatDate(to)}</span></span>
+        {rangeLoading && <span className="text-secondary">(updating...)</span>}
+      </div>
+
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <Stat label="Total Revenue" value={fmt(t.totalRevenue)} hint={`This month ${fmt(t.monthRevenue)}`} icon={DollarSign} iconBg="bg-green-50" iconColor="text-secondary" trend={t.revenueGrowth} />
-        <Stat label="Total Orders" value={t.orders} hint={`${t.todayOrders} today · ${t.completedOrders} completed`} icon={ShoppingCart} iconBg="bg-indigo-50" iconColor="text-indigo-500" />
+        <Stat label="Revenue (Selected Period)" value={fmt(a.revenue ?? t.totalRevenue)} hint={`All-time ${fmt(t.totalRevenue)}`} icon={DollarSign} iconBg="bg-green-50" iconColor="text-secondary" trend={t.revenueGrowth} />
+        <Stat label="Total Orders (Selected Period)" value={a.orders ?? t.orders} hint={`All-time ${t.orders || 0} orders`} icon={ShoppingCart} iconBg="bg-indigo-50" iconColor="text-indigo-500" />
         <Stat label="Active Vendors" value={t.activeVendors} hint={`${t.pendingVendors} pending approval`} icon={Store} iconBg="bg-blue-50" iconColor="text-blue-500" />
         <Stat label="Products Managed" value={t.products} hint={`${t.categories} categories · ${t.suppliers} suppliers`} icon={Package} iconBg="bg-purple-50" iconColor="text-purple-500" />
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <Stat label="Avg. Order Value" value={fmt2(t.avgOrderValue)} hint="Completed orders only" icon={CreditCard} iconBg="bg-amber-50" iconColor="text-amber-500" />
-        <Stat label="Items Sold" value={Number(t.totalItemsSold || 0).toLocaleString()} hint="Across all vendors" icon={Boxes} iconBg="bg-cyan-50" iconColor="text-cyan-600" />
-        <Stat label="Managers" value={t.managers} hint="Registered across vendors" icon={Users} iconBg="bg-rose-50" iconColor="text-rose-500" />
-        <Stat label="Cancelled Orders" value={t.cancelledOrders} hint={`${t.orders ? ((t.cancelledOrders / t.orders) * 100).toFixed(1) : 0}% cancellation rate`} icon={XCircle} iconBg="bg-red-50" iconColor="text-red-500" />
+        <Stat label="Avg. Order Value (Period)" value={fmt2(a.avgOrderValue ?? t.avgOrderValue)} hint="Completed orders in period" icon={CreditCard} iconBg="bg-amber-50" iconColor="text-amber-500" />
+        <Stat label="Completed Orders (Period)" value={a.completedOrders ?? t.completedOrders} hint="Successful sales in period" icon={CheckCircle2} iconBg="bg-cyan-50" iconColor="text-cyan-600" />
+        <Stat label="Items Sold (Period)" value={Number(a.itemsSold || 0).toLocaleString()} hint="Units sold in selected period" icon={Boxes} iconBg="bg-rose-50" iconColor="text-rose-500" />
+        <Stat label="Managers" value={t.managers} hint="Registered across vendors" icon={Users} iconBg="bg-violet-50" iconColor="text-violet-500" />
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
         <div className="xl:col-span-2 bg-white border border-gray-100 rounded-xl p-5">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h2 className="font-semibold text-primary">Revenue & Orders (Last 7 Days)</h2>
-              <p className="text-xs text-gray-400 mt-0.5">Platform-wide completed sales trend</p>
+              <h2 className="font-semibold text-primary">Revenue & Orders Trend</h2>
+              <p className="text-xs text-gray-400 mt-0.5">Performance for the selected date range</p>
             </div>
-            <span className="text-xs font-medium text-secondary bg-green-50 px-2.5 py-1 rounded-full">Live</span>
+            <span className="text-xs font-medium text-gray-500 bg-gray-50 px-2.5 py-1 rounded-full">{formatDate(from)} - {formatDate(to)}</span>
           </div>
-          <ResponsiveContainer width="100%" height={280}>
-            <AreaChart data={dashboard.dailySales}>
+          <ResponsiveContainer width="100%" height={290}>
+            <AreaChart data={salesSeries}>
               <defs>
                 <linearGradient id="revG" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="5%" stopColor="#10B981" stopOpacity={0.25} />
@@ -150,12 +215,12 @@ const SuperAdminDashboard = () => {
 
         <div className="bg-white border border-gray-100 rounded-xl p-5">
           <h2 className="font-semibold text-primary mb-1">Order Status</h2>
-          <p className="text-xs text-gray-400 mb-4">All-time order distribution</p>
+          <p className="text-xs text-gray-400 mb-4">Distribution in selected period</p>
           <div className="h-[220px]">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
-                <Pie data={dashboard.statusBreakdown} dataKey="value" nameKey="name" innerRadius={55} outerRadius={85} paddingAngle={4}>
-                  {dashboard.statusBreakdown.map((entry) => (
+                <Pie data={analytics?.statusBreakdown || dashboard?.statusBreakdown || []} dataKey="value" nameKey="name" innerRadius={55} outerRadius={85} paddingAngle={4}>
+                  {(analytics?.statusBreakdown || dashboard?.statusBreakdown || []).map((entry) => (
                     <Cell key={entry.name} fill={STATUS_COLORS[entry.name] || "#94A3B8"} />
                   ))}
                 </Pie>
@@ -165,7 +230,7 @@ const SuperAdminDashboard = () => {
             </ResponsiveContainer>
           </div>
           <div className="mt-2 space-y-2">
-            {(dashboard.paymentBreakdown || []).map((p, i) => (
+            {(analytics?.paymentBreakdown || dashboard?.paymentBreakdown || []).map((p, i) => (
               <div key={p.name} className="flex items-center justify-between text-sm">
                 <div className="flex items-center gap-2">
                   <span className="w-2.5 h-2.5 rounded-full" style={{ background: COLORS[i % COLORS.length] }}></span>
@@ -174,7 +239,7 @@ const SuperAdminDashboard = () => {
                 <span className="font-medium text-primary">{fmt2(p.value)}</span>
               </div>
             ))}
-            {(!dashboard.paymentBreakdown || dashboard.paymentBreakdown.length === 0) && <p className="text-xs text-gray-400 text-center py-2">No payment data yet.</p>}
+            {(!(analytics?.paymentBreakdown || dashboard?.paymentBreakdown) || (analytics?.paymentBreakdown || dashboard?.paymentBreakdown || []).length === 0) && <p className="text-xs text-gray-400 text-center py-2">No payment data yet.</p>}
           </div>
         </div>
       </div>
@@ -184,9 +249,9 @@ const SuperAdminDashboard = () => {
           <div className="flex items-center justify-between mb-4">
             <div>
               <h2 className="font-semibold text-primary">Top Vendors by Revenue</h2>
-              <p className="text-xs text-gray-400 mt-0.5">Best performing stores on the platform</p>
+              <p className="text-xs text-gray-400 mt-0.5">Best performing stores (all-time revenue)</p>
             </div>
-            <Link to="/admin/vendors" className="text-sm text-secondary hover:underline font-medium inline-flex items-center gap-1">View All <ArrowRight className="w-3.5 h-3.5" /></Link>
+            <Link to="/admin/vendors" className="text-sm text-secondary hover:underline font-medium inline-flex items-center gap-1">View All</Link>
           </div>
           {topVendorBars.length > 0 ? (
             <ResponsiveContainer width="100%" height={280}>
@@ -245,80 +310,45 @@ const SuperAdminDashboard = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
-        <div className="bg-white border border-gray-100 rounded-xl overflow-hidden">
-          <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+      <div className="bg-white border border-gray-100 rounded-xl overflow-hidden">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+          <div>
             <h2 className="font-semibold text-primary">Recent Vendors</h2>
-            <Link to="/admin/vendors" className="text-sm text-secondary hover:underline font-medium">View All</Link>
+            <p className="text-xs text-gray-400 mt-0.5">Newest stores registered on the platform</p>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="text-left text-xs text-gray-400 uppercase tracking-wide bg-gray-50 border-b border-gray-100">
-                  <th className="px-5 py-3 font-medium">Shop</th>
-                  <th className="px-5 py-3 font-medium hidden sm:table-cell">Owner</th>
-                  <th className="px-5 py-3 font-medium">Status</th>
-                  <th className="px-5 py-3 font-medium hidden md:table-cell text-right">Joined</th>
-                </tr>
-              </thead>
-              <tbody>
-                {dashboard.recentVendors.map((v) => (
-                  <tr key={v._id} className="border-b border-gray-50 hover:bg-gray-50 transition-colors">
-                    <td className="px-5 py-3.5">
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-indigo-50 flex items-center justify-center text-xs font-bold text-indigo-600 shrink-0">{(v.shopName || "?")[0]}</div>
-                        <span className="font-medium text-primary">{v.shopName}</span>
-                      </div>
-                    </td>
-                    <td className="px-5 py-3.5 text-gray-600 hidden sm:table-cell">{v.ownerName}</td>
-                    <td className="px-5 py-3.5">
-                      <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${v.status === "active" ? "bg-green-50 text-green-700 border-green-200" : v.status === "pending" ? "bg-amber-50 text-amber-700 border-amber-200" : v.status === "suspended" ? "bg-orange-50 text-orange-700 border-orange-200" : "bg-red-50 text-red-600 border-red-200"}`}>
-                        <span className={`w-1.5 h-1.5 rounded-full ${v.status === "active" ? "bg-green-500" : v.status === "pending" ? "bg-amber-500" : v.status === "suspended" ? "bg-orange-500" : "bg-red-500"}`}></span>
-                        <span className="capitalize">{v.status}</span>
-                      </span>
-                    </td>
-                    <td className="px-5 py-3.5 text-gray-500 hidden md:table-cell text-right">{formatDate(v.createdAt)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <Link to="/admin/vendors" className="text-sm text-secondary hover:underline font-medium">View All</Link>
         </div>
-
-        <div className="bg-white border border-gray-100 rounded-xl overflow-hidden">
-          <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-            <h2 className="font-semibold text-primary">Recent Orders</h2>
-            <Link to="/admin/orders" className="text-sm text-secondary hover:underline font-medium">View All</Link>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="text-left text-xs text-gray-400 uppercase tracking-wide bg-gray-50 border-b border-gray-100">
-                  <th className="px-5 py-3 font-medium">Order</th>
-                  <th className="px-5 py-3 font-medium hidden sm:table-cell">Shop</th>
-                  <th className="px-5 py-3 font-medium text-right">Amount</th>
-                  <th className="px-5 py-3 font-medium text-right">Status</th>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="text-left text-xs text-gray-400 uppercase tracking-wide bg-gray-50 border-b border-gray-100">
+                <th className="px-5 py-3 font-medium">Shop</th>
+                <th className="px-5 py-3 font-medium hidden sm:table-cell">Owner</th>
+                <th className="px-5 py-3 font-medium">Status</th>
+                <th className="px-5 py-3 font-medium hidden md:table-cell text-right">Joined</th>
+              </tr>
+            </thead>
+            <tbody>
+              {dashboard.recentVendors.map((v) => (
+                <tr key={v._id} className="border-b border-gray-50 hover:bg-gray-50 transition-colors">
+                  <td className="px-5 py-3.5">
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-lg bg-indigo-50 flex items-center justify-center text-xs font-bold text-indigo-600 shrink-0">{(v.shopName || "?")[0]}</div>
+                      <span className="font-medium text-primary">{v.shopName}</span>
+                    </div>
+                  </td>
+                  <td className="px-5 py-3.5 text-gray-600 hidden sm:table-cell">{v.ownerName}</td>
+                  <td className="px-5 py-3.5">
+                    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${v.status === "active" ? "bg-green-50 text-green-700 border-green-200" : v.status === "pending" ? "bg-amber-50 text-amber-700 border-amber-200" : v.status === "suspended" ? "bg-orange-50 text-orange-700 border-orange-200" : "bg-red-50 text-red-600 border-red-200"}`}>
+                      <span className={`w-1.5 h-1.5 rounded-full ${v.status === "active" ? "bg-green-500" : v.status === "pending" ? "bg-amber-500" : v.status === "suspended" ? "bg-orange-500" : "bg-red-500"}`}></span>
+                      <span className="capitalize">{v.status}</span>
+                    </span>
+                  </td>
+                  <td className="px-5 py-3.5 text-gray-500 hidden md:table-cell text-right">{formatDate(v.createdAt)}</td>
                 </tr>
-              </thead>
-              <tbody>
-                {dashboard.recentOrders.map((o) => (
-                  <tr key={o._id} className="border-b border-gray-50 hover:bg-gray-50 transition-colors">
-                    <td className="px-5 py-3.5">
-                      <p className="font-mono text-xs text-gray-600">{o.orderNumber}</p>
-                      <p className="text-xs text-gray-400 mt-0.5">{formatDate(o.createdAt)}</p>
-                    </td>
-                    <td className="px-5 py-3.5 text-gray-600 hidden sm:table-cell">{o.store?.shopName || "-"}</td>
-                    <td className="px-5 py-3.5 text-right font-semibold text-primary">{fmt2(o.grandTotal)}</td>
-                    <td className="px-5 py-3.5 text-right">
-                      <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${o.orderStatus === "completed" ? "bg-green-50 text-green-700" : "bg-red-50 text-red-600"}`}>
-                        {o.orderStatus}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+              ))}
+            </tbody>
+          </table>
         </div>
       </div>
     </div>

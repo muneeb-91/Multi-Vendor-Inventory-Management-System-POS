@@ -3,15 +3,15 @@ const router = Router();
 
 // controller imports
 import { 
-    login,
     checkAuth,
     logout,
 } from "../controllers/user.controller.js";
+import { initiateLogin } from "../controllers/auth.controller.js";
 
 // validation imports
 import {
     loginSchema,
-} from "../validations/user.validation.js";
+} from "../validations/auth.validation.js";
 
 // middleware imports
 import { validate } from "../middlewares/validate.js";
@@ -21,7 +21,7 @@ import { verifyToken } from "../middlewares/verifyToken.js";
 router.post(
     "/login", 
     validate(loginSchema),
-    login
+    initiateLogin
 );
 router.get(
     "/check-auth",
