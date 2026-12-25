@@ -51,7 +51,7 @@ const OrderReceipt = () => {
               <div className="pb-5 text-center">
                 <div className="flex items-center justify-center gap-2 mb-2">
                   <Store strokeWidth={2.5} className="size-7 lg:size-8 text-secondary shrink-0" />
-                  <h1 className="text-2xl lg:text-3xl font-black text-primary leading-tight break-words">{store.shopName}</h1>
+                  <h1 className="text-2xl lg:text-3xl font-black text-primary leading-tight wrap-break-word">{store.shopName}</h1>
                 </div>
                 {(store.ownerName || store.phone || store.businessAddress) && (
                   <div className="text-xs text-gray-500 leading-relaxed space-y-0.5">
@@ -127,7 +127,7 @@ const OrderReceipt = () => {
                 </div>
               </div>
 
-              <div className="flex justify-between text-xs text-gray-400 pt-3 border-t border-gray-100">
+              <div className="flex justify-between text-xs text-gray-400 pt-3 pb-3 border-t border-gray-100">
                 <span>Payment</span>
                 <span>{paymentLabel(order.paymentMethod)}{order.paymentDetail ? ` (${order.paymentDetail})` : ""}</span>
               </div>
